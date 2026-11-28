@@ -129,7 +129,7 @@ async function ping() {
 /** Arranca el visor web en segundo plano si no está corriendo. */
 export async function ensureServer() {
   if (await ping()) return true;
-  const child = spawn(process.execPath, [path.join(ROOT, 'bin/forja.js'), 'serve'], { detached: true, stdio: 'ignore', env: process.env });
+  const child = spawn(process.execPath, [path.join(ROOT, 'bin/stockflow.js'), 'serve'], { detached: true, stdio: 'ignore', env: process.env });
   child.unref();
   for (let k = 0; k < 30; k++) { await new Promise((r) => setTimeout(r, 100)); if (await ping()) return true; }
   return false;

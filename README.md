@@ -1,13 +1,13 @@
-# Forja
+# Stockflow
 
 **Publication-quality Forrester (stock-and-flow) and causal loop diagrams, built by AI agents.**
 MCP server · CLI · live web editor · Claude Code skill — zero dependencies, ~170 kB installed.
 
 [Español](README.es.md) · [License: MIT](LICENSE)
 
-<p align="center"><img src="docs/forrester.svg" alt="Forrester diagram rendered by Forja in academic style" width="760"></p>
+<p align="center"><img src="docs/forrester.svg" alt="Forrester diagram rendered by Stockflow in academic style" width="760"></p>
 
-Forja lets an assistant such as Claude turn a system dynamics model into a clean diagram in a single tool call:
+Stockflow lets an assistant such as Claude turn a system dynamics model into a clean diagram in a single tool call:
 stocks, flows, clouds, auxiliaries, constants, exogenous variables, delays, lookup tables, information links with
 polarity and R/B feedback loops. It lays everything out automatically, checks the notation, detects the feedback
 loops and their polarity, and exports vector PDF/EPS/SVG ready for journals, theses and slides.
@@ -40,23 +40,23 @@ Requires **Node.js ≥ 20**. PDF/EPS/PNG export uses `rsvg-convert` (librsvg: `p
 **Claude Code plugin** (skill + MCP server):
 
 ```bash
-claude plugin marketplace add Jairodaniel-17/forja
-claude plugin install forja@forja
+claude plugin marketplace add Jairodaniel-17/stockflow
+claude plugin install stockflow@stockflow
 ```
 
 **Local install** (CLI + skill + MCP registration; downloads a tarball, no git history):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/forja/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/stockflow/master/install.sh | sh
 # options: --no-mcp, --no-skill, --uninstall
 ```
 
-**npm**: `npm install -g github:Jairodaniel-17/forja`, then `claude mcp add -s user forja -- forja mcp`.
+**npm**: `npm install -g github:Jairodaniel-17/stockflow`, then `claude mcp add -s user stockflow -- stockflow mcp`.
 
 **Other MCP clients** (Claude Desktop, Cursor, …):
 
 ```json
-{ "mcpServers": { "forja": { "command": "node", "args": ["/path/to/forja/bin/forja.js", "mcp"] } } }
+{ "mcpServers": { "stockflow": { "command": "node", "args": ["/path/to/stockflow/bin/stockflow.js", "mcp"] } } }
 ```
 
 ## Using it from an AI agent
@@ -117,20 +117,20 @@ Loops: `type` `R`/`B`, `nodes` (marker is centred automatically), `label`, `dir`
 ## CLI
 
 ```bash
-forja create examples/cacao.json --loops      # full diagram from JSON
-forja new store --title "Inventory"           # or step by step
-forja add store stock Inventory
-forja add store flow Sales --from inventory
-forja add store aux Demand
-forja link store demand sales +
-forja analyze store
-forja meta store --figure 2 --caption "Inventory structure." --source "Own elaboration" --lang en --legend
-forja render store -o store.pdf               # .eps .svg .png (--dpi 300) --style modern --theme dark
-forja open store                              # live editor at http://localhost:4610
-forja mcp                                     # MCP server on stdio
+stockflow create examples/cacao.json --loops      # full diagram from JSON
+stockflow new store --title "Inventory"           # or step by step
+stockflow add store stock Inventory
+stockflow add store flow Sales --from inventory
+stockflow add store aux Demand
+stockflow link store demand sales +
+stockflow analyze store
+stockflow meta store --figure 2 --caption "Inventory structure." --source "Own elaboration" --lang en --legend
+stockflow render store -o store.pdf               # .eps .svg .png (--dpi 300) --style modern --theme dark
+stockflow open store                              # live editor at http://localhost:4610
+stockflow mcp                                     # MCP server on stdio
 ```
 
-Diagrams are JSON files in `~/.local/share/forja/diagrams` (`FORJA_HOME` changes it, `FORJA_PORT` the editor port).
+Diagrams are JSON files in `~/.local/share/stockflow/diagrams` (`STOCKFLOW_HOME` changes it, `STOCKFLOW_PORT` the editor port).
 
 ## Editor shortcuts
 
@@ -139,7 +139,7 @@ Diagrams are JSON files in `~/.local/share/forja/diagrams` (`FORJA_HOME` changes
 `L` auto-layout · `F` fit · `A` loops and warnings · `G` figure panel · `T` theme · `M` animation ·
 `Ctrl+Z` / `Ctrl+Shift+Z` undo/redo · arrows nudge · drag a link to bend it.
 
-<p align="center"><img src="docs/editor.png" alt="Forja live editor" width="900"></p>
+<p align="center"><img src="docs/editor.png" alt="Stockflow live editor" width="900"></p>
 
 ## License
 

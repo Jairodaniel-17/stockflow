@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Forja</title>
+<title>Stockflow</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6bff'/%3E%3Cpath d='M7 16h18' stroke='white' stroke-width='3'/%3E%3Cpath d='M11 10l5 6-5 6zM21 10l-5 6 5 6z' fill='white'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#ffffff;--canvas:#ffffff;--side:#f6f7f9;--hover:#eceef2;--active:#e3e7ef;--ink:#1c2230;--muted:#6b7383;--faint:#9aa1ae;--accent:#2f6bff;--accent-ink:#fff;--dot:#dfe3ea;--pop:#ffffff;--pop-shadow:0 8px 28px rgba(15,20,30,.14),0 1px 3px rgba(15,20,30,.08);--warn:#c77700;--danger:#e5383b}
@@ -92,14 +92,14 @@ main{position:relative;overflow:hidden;background:var(--canvas)}
 <body>
 <div id="app">
   <aside>
-    <div class="brand"><svg width="22" height="22" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M6 16h20" stroke="var(--accent-ink)" stroke-width="3"/><path d="M11 10l5 6-5 6zM21 10l-5 6 5 6z" fill="var(--accent-ink)"/></svg>Forja</div>
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M6 16h20" stroke="var(--accent-ink)" stroke-width="3"/><path d="M11 10l5 6-5 6zM21 10l-5 6 5 6z" fill="var(--accent-ink)"/></svg>Stockflow</div>
     <div class="new"><button data-new="forrester">+ Forrester</button><button data-new="causal">+ Causal</button></div>
     <div id="list"></div>
     <div class="foot">MCP + CLI · <span id="dir"></span></div>
   </aside>
   <main>
     <div id="stage"></div>
-    <div id="empty"><div><b>Sin diagrama abierto</b>Crea uno aquí o pídele a tu IA que use <code>diagram_create</code><br>o en la terminal: <code>forja new mi_modelo</code></div></div>
+    <div id="empty"><div><b>Sin diagrama abierto</b>Crea uno aquí o pídele a tu IA que use <code>diagram_create</code><br>o en la terminal: <code>stockflow new mi_modelo</code></div></div>
     <div class="bar">
       <div class="panel titlebox"><button id="side" data-tip="Panel lateral  [">☰</button><input id="title" spellcheck="false"></div>
       <div class="panel tools" id="tools"></div>
@@ -131,7 +131,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const stage = $('#stage');
 const S = {
   d: null, cam: { x: 0, y: 0, k: 1 }, sel: new Set(), tool: 'select', pending: null,
-  anim: localStorage.getItem('forja.anim') !== '0', theme: localStorage.getItem('forja.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+  anim: localStorage.getItem('stockflow.anim') !== '0', theme: localStorage.getItem('stockflow.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   undo: [], redo: [], lastEdit: 0, drag: null, intro: false, hl: null,
 };
 document.documentElement.dataset.theme = S.theme;
@@ -199,7 +199,7 @@ async function openDiagram(id, push) {
   if (!r.ok) { S.d = null; draw(); return; }
   S.d = await r.json(); S.sel.clear(); S.undo = []; S.redo = []; S.intro = true;
   if (push) history.pushState(null, '', `/d/${id}`);
-  document.title = `${S.d.title} · Forja`;
+  document.title = `${S.d.title} · Stockflow`;
   $('#title').value = S.d.title;
   fit(false); draw(); refreshList(); updateAnal(); if (fig.classList.contains("on")) renderFig();
   setTimeout(() => { S.intro = false; }, 1500);
@@ -545,12 +545,12 @@ fig.addEventListener('click', (e) => {
 // ---------- barra ----------
 $('#bFit').onclick = () => fit();
 $('#bLayout').onclick = async () => { if (!S.d) return; snapshot(); S.lastEdit = Date.now(); const d = await (await fetch(`/api/diagrams/${S.d.id}/layout`, { method: 'POST' })).json(); S.d = d; S.intro = true; draw(); fit(); setTimeout(() => (S.intro = false), 1200); };
-$('#bAnim').onclick = () => { S.anim = !S.anim; localStorage.setItem('forja.anim', S.anim ? '1' : '0'); $('#bAnim').classList.toggle('on', S.anim); draw(); };
+$('#bAnim').onclick = () => { S.anim = !S.anim; localStorage.setItem('stockflow.anim', S.anim ? '1' : '0'); $('#bAnim').classList.toggle('on', S.anim); draw(); };
 $('#bAnim').classList.toggle('on', S.anim);
-$('#bTheme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; localStorage.setItem('forja.theme', S.theme); draw(); };
+$('#bTheme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; localStorage.setItem('stockflow.theme', S.theme); draw(); };
 $('#side').onclick = () => { $('#app').classList.toggle('collapsed'); setTimeout(draw, 0); };
 $('#zoom').onclick = () => { const r = stage.getBoundingClientRect(); const c = { x: S.cam.x + r.width / 2 / S.cam.k, y: S.cam.y + r.height / 2 / S.cam.k }; S.cam = { k: 1, x: c.x - r.width / 2, y: c.y - r.height / 2 }; draw(); };
-$('#title').addEventListener('input', (e) => { if (!S.d) return; S.d.title = e.target.value; document.title = `${S.d.title} · Forja`; commit(); clearTimeout(S.lt); S.lt = setTimeout(refreshList, 400); });
+$('#title').addEventListener('input', (e) => { if (!S.d) return; S.d.title = e.target.value; document.title = `${S.d.title} · Stockflow`; commit(); clearTimeout(S.lt); S.lt = setTimeout(refreshList, 400); });
 $('#title').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 let menu;
 function closeMenu() { menu?.remove(); menu = null; }

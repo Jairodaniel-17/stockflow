@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" class="fj forrester academic" viewBox="48.4 48 768.9 814.5" width="769" height="815"><title>Población y residuos (Forrester)</title><style>.fj{--bg:#ffffff;--ink:#000000;--muted:#555555;--info:#000000;--pipe:#000000;--stock:#ffffff;--surface:#ffffff;--accent:#1f5fd6;--liquid:#000000;--pos:#000000;--neg:#000000;--loopR:#000000;--loopB:#000000;--grid:#f0f0f0;--particle:#000000}
-.fj{font-family:"Latin Modern Roman","CMU Serif","Times New Roman","Liberation Serif","Nimbus Roman","TeX Gyre Termes","Noto Serif",serif;font-size:13px}
-.fj text{fill:#000000;paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round}
-.fj text{font-family:"Latin Modern Roman","CMU Serif","Times New Roman","Liberation Serif","Nimbus Roman","TeX Gyre Termes","Noto Serif",serif}
-.fj .in text,.fj text.in{stroke:none}
-.fj .shape{fill:#ffffff;stroke:#000000;stroke-width:1.15}
-.fj .stock .shape{fill:#ffffff}
-.fj .il .ln{fill:none;stroke:#000000;stroke-width:0.95;stroke-linecap:butt;stroke-dasharray:4.5 3}
-.fj.causal .il .ln{stroke-width:1.05;stroke-dasharray:none}
-.fj .il .ah{fill:#000000}
-.fj .pol circle{fill:#ffffff;stroke-width:1.3}
-.fj .pol.p circle{stroke:#000000}.fj .pol.p text{fill:#000000}
-.fj .pol.m circle{stroke:#000000}.fj .pol.m text{fill:#000000}
-.fj .pol text{stroke:none;font-weight:700;font-size:12px}
-.fj .pol.t text{font-weight:400;font-size:15px;stroke:#ffffff;stroke-width:3px;fill:#000000}
-.fj .pipe .o{fill:none;stroke:#000000;stroke-width:6.4;stroke-linejoin:miter}
-.fj .pipe .i{fill:none;stroke:#ffffff;stroke-width:3.2;stroke-linejoin:miter}
-.fj .pipe .ah{fill:#000000}
-.fj .pt{fill:#000000}
-.fj .valve path{fill:#ffffff;stroke:#000000;stroke-width:1.1;stroke-linejoin:miter}
-.fj .cloud path{fill:#ffffff;stroke:#000000;stroke-width:1.15}
-.fj .shadow text{fill:#555555;font-style:italic}
-.fj .loop .arc{fill:none;stroke-width:1.15;stroke-linecap:round}
-.fj .loop.R .arc,.fj .loop.R .lh{stroke:#000000;fill:none}.fj .loop.R .ahd{fill:#000000}.fj .loop.R .lt{fill:#000000}
-.fj .loop.B .arc{stroke:#000000}.fj .loop.B .ahd{fill:#000000}.fj .loop.B .lt{fill:#000000}
-.fj .loop .lt{font-weight:700;font-size:13px;stroke:none}
-.fj .loop .ll{font-size:11px;fill:#555555;font-style:italic}
-.fj .title{font-size:20px;font-weight:700;letter-spacing:-.01em}
-.fj .cap{font-size:13px}.fj .cap .fn{font-weight:700}.fj .src{font-size:11.5px;font-style:italic}
-.fj .leg text{font-size:11.5px;stroke:none}.fj .leg .lf{fill:none;stroke:#555555;stroke-width:.6}
-.fj .liq{fill:#000000;opacity:.13}
-.fj .sel .shape,.fj .sel .valve path{stroke:#1f5fd6;stroke-width:2.4}
+<svg xmlns="http://www.w3.org/2000/svg" class="sf forrester academic" viewBox="48.4 48 768.9 814.5" width="769" height="815"><title>Población y residuos (Forrester)</title><style>.sf{--bg:#ffffff;--ink:#000000;--muted:#555555;--info:#000000;--pipe:#000000;--stock:#ffffff;--surface:#ffffff;--accent:#1f5fd6;--liquid:#000000;--pos:#000000;--neg:#000000;--loopR:#000000;--loopB:#000000;--grid:#f0f0f0;--particle:#000000}
+.sf{font-family:"Latin Modern Roman","CMU Serif","Times New Roman","Liberation Serif","Nimbus Roman","TeX Gyre Termes","Noto Serif",serif;font-size:13px}
+.sf text{fill:#000000;paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round}
+.sf text{font-family:"Latin Modern Roman","CMU Serif","Times New Roman","Liberation Serif","Nimbus Roman","TeX Gyre Termes","Noto Serif",serif}
+.sf .in text,.sf text.in{stroke:none}
+.sf .shape{fill:#ffffff;stroke:#000000;stroke-width:1.15}
+.sf .stock .shape{fill:#ffffff}
+.sf .il .ln{fill:none;stroke:#000000;stroke-width:0.95;stroke-linecap:butt;stroke-dasharray:4.5 3}
+.sf.causal .il .ln{stroke-width:1.05;stroke-dasharray:none}
+.sf .il .ah{fill:#000000}
+.sf .pol circle{fill:#ffffff;stroke-width:1.3}
+.sf .pol.p circle{stroke:#000000}.sf .pol.p text{fill:#000000}
+.sf .pol.m circle{stroke:#000000}.sf .pol.m text{fill:#000000}
+.sf .pol text{stroke:none;font-weight:700;font-size:12px}
+.sf .pol.t text{font-weight:400;font-size:15px;stroke:#ffffff;stroke-width:3px;fill:#000000}
+.sf .pipe .o{fill:none;stroke:#000000;stroke-width:6.4;stroke-linejoin:miter}
+.sf .pipe .i{fill:none;stroke:#ffffff;stroke-width:3.2;stroke-linejoin:miter}
+.sf .pipe .ah{fill:#000000}
+.sf .pt{fill:#000000}
+.sf .valve path{fill:#ffffff;stroke:#000000;stroke-width:1.1;stroke-linejoin:miter}
+.sf .cloud path{fill:#ffffff;stroke:#000000;stroke-width:1.15}
+.sf .shadow text{fill:#555555;font-style:italic}
+.sf .loop .arc{fill:none;stroke-width:1.15;stroke-linecap:round}
+.sf .loop.R .arc,.sf .loop.R .lh{stroke:#000000;fill:none}.sf .loop.R .ahd{fill:#000000}.sf .loop.R .lt{fill:#000000}
+.sf .loop.B .arc{stroke:#000000}.sf .loop.B .ahd{fill:#000000}.sf .loop.B .lt{fill:#000000}
+.sf .loop .lt{font-weight:700;font-size:13px;stroke:none}
+.sf .loop .ll{font-size:11px;fill:#555555;font-style:italic}
+.sf .title{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.sf .cap{font-size:13px}.sf .cap .fn{font-weight:700}.sf .src{font-size:11.5px;font-style:italic}
+.sf .leg text{font-size:11.5px;stroke:none}.sf .leg .lf{fill:none;stroke:#555555;stroke-width:.6}
+.sf .liq{fill:#000000;opacity:.13}
+.sf .sel .shape,.sf .sel .valve path{stroke:#1f5fd6;stroke-width:2.4}
 </style><rect x="-4951.6" y="-4952" width="10768.9" height="10814.5" fill="#ffffff"/><g class="pipe" data-pipe="nacimientos" style="--i:0"><path class="o" d="M199,252L286,252L368,252"/><path class="i" d="M199,252L286,252L368,252"/><path class="ah" d="M377,252L367,258.5L367,245.5Z"/></g><g class="pipe" data-pipe="muertes" style="--i:1"><path class="o" d="M494,252L586,252L663,252"/><path class="i" d="M494,252L586,252L663,252"/><path class="ah" d="M672,252L662,258.5L662,245.5Z"/></g><g class="pipe" data-pipe="generacion" style="--i:2"><path class="o" d="M199,542L286,542L368,542"/><path class="i" d="M199,542L286,542L368,542"/><path class="ah" d="M377,542L367,548.5L367,535.5Z"/></g><g class="pipe" data-pipe="disposicion" style="--i:3"><path class="o" d="M494,542L586,542L663,542"/><path class="i" d="M494,542L586,542L663,542"/><path class="ah" d="M672,542L662,548.5L662,535.5Z"/></g><g class="il" data-link="tasa_nat__nacimientos" style="--i:4"><path d="M221.8,143.5Q235,194 270,234.9" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M221.8,143.5Q235,194 270,234.9"/><path class="ah" d="M275.6,241.2L267.1,236.8L270.6,235.8L271.9,232.4Z"/><g class="pol t"><text x="268.4" y="218.7" text-anchor="middle" dominant-baseline="central">+</text></g></g><g class="il" data-link="poblacion__nacimientos" style="--i:5"><path d="M411.2,221Q355.6,165.1 299.9,233.1" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M411.2,221Q355.6,165.1 299.9,233.1"/><path class="ah" d="M294.7,239.8L297.4,230.6L299.1,233.8L302.7,234.6Z"/><g class="pol t"><text x="302.4" y="216.6" text-anchor="middle" dominant-baseline="central">+</text></g></g><g class="il" data-link="poblacion__muertes" style="--i:6"><path d="M460.8,221Q516.4,165.1 572.1,233.1" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M460.8,221Q516.4,165.1 572.1,233.1"/><path class="ah" d="M577.3,239.8L569.3,234.6L572.9,233.8L574.6,230.6Z"/><g class="pol t"><text x="569.6" y="216.6" text-anchor="middle" dominant-baseline="central">+</text></g></g><g class="il" data-link="poblacion__generacion" style="--i:7"><path d="M403.3,283Q308.8,381.5 288.8,518.5" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M403.3,283Q308.8,381.5 288.8,518.5"/><path class="ah" d="M287.7,527.1L285.5,517.7L288.6,519.8L292.1,518.6Z"/><g class="pol t"><text x="299.9" y="506.5" text-anchor="middle" dominant-baseline="central">+</text></g></g><g class="il" data-link="residuo_pc__generacion" style="--i:8"><path d="M128.3,463.2Q183.5,523.3 262.4,538.5" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M128.3,463.2Q183.5,523.3 262.4,538.5"/><path class="ah" d="M271.1,540L261.7,541.9L263.8,538.9L262.8,535.4Z"/><g class="pol t"><text x="232.9" y="521.5" text-anchor="middle" dominant-baseline="central">+</text></g></g><g class="il" data-link="residuos__calidad" style="--i:9"><path d="M445.2,509.7Q455.3,463.6 448.3,418.2" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M445.2,509.7Q455.3,463.6 448.3,418.2"/><path class="ah" d="M446.8,409.5L451.7,417.7L448.2,416.8L445.3,419Z"/><g class="pol t"><text x="441" y="432.6" text-anchor="middle" dominant-baseline="central">−</text></g></g><g class="il" data-link="calidad__efecto" style="--i:10"><path d="M437,333.1Q471,279.3 477.5,218.8" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M437,333.1Q471,279.3 477.5,218.8"/><path class="ah" d="M478.2,210.5L480.8,219.7L477.7,217.9L474.3,219.2Z"/><g class="pol t"><text x="466.6" y="231.7" text-anchor="middle" dominant-baseline="central">+</text></g></g><g class="il" data-link="efecto__muertes" style="--i:11"><path d="M520.1,210.5Q539.6,229.1 564.5,242.1" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M520.1,210.5Q539.6,229.1 564.5,242.1"/><path class="ah" d="M572.2,246L562.7,245.2L565.6,242.9L565.5,239.2Z"/><g class="pol t"><text x="547.5" y="242.9" text-anchor="middle" dominant-baseline="central">−</text></g></g><g class="il" data-link="residuos__disposicion" style="--i:12"><path d="M462,509.7Q517,455.8 572.1,523.1" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M462,509.7Q517,455.8 572.1,523.1"/><path class="ah" d="M577.3,529.8L569.3,524.6L572.9,523.8L574.6,520.6Z"/><g class="pol t"><text x="569.6" y="506.6" text-anchor="middle" dominant-baseline="central">+</text></g></g><g class="il" data-link="capacidad__disposicion" style="--i:13"><path d="M544.1,486.5Q554,507.4 569.7,525.5" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M544.1,486.5Q554,507.4 569.7,525.5"/><path class="ah" d="M575.2,531.5L566.6,527.3L570.1,526.2L571.4,522.8Z"/><g class="pol t"><text x="568.1" y="509.1" text-anchor="middle" dominant-baseline="central">+</text></g></g><g class="il" data-link="tiempo_disp__disposicion" style="--i:14"><path d="M719,451.9Q649.7,470.4 601.3,523.7" fill="none" stroke="transparent" stroke-width="12"/><path class="ln" d="M719,451.9Q649.7,470.4 601.3,523.7"/><path class="ah" d="M595.4,530.3L598.7,521.3L600.2,524.7L603.8,525.6Z"/><g class="pol t"><text x="604.4" y="507.4" text-anchor="middle" dominant-baseline="central">−</text></g></g><g class="n cloud" data-cloud="nacimientos:from" style="--i:15"><g class="cloud"><path d="M-13,9 C-21,9 -22,-1 -15,-3 C-16,-11 -6,-14 -2,-8 C1,-15 13,-14 13,-5 C20,-6 23,4 16,8 C15,12 8,12 6,9 C2,13 -9,13 -13,9 Z" transform="translate(181 252)"/></g></g><g class="n cloud" data-cloud="muertes:to" style="--i:16"><g class="cloud"><path d="M-13,9 C-21,9 -22,-1 -15,-3 C-16,-11 -6,-14 -2,-8 C1,-15 13,-14 13,-5 C20,-6 23,4 16,8 C15,12 8,12 6,9 C2,13 -9,13 -13,9 Z" transform="translate(691 252)"/></g></g><g class="n cloud" data-cloud="generacion:from" style="--i:17"><g class="cloud"><path d="M-13,9 C-21,9 -22,-1 -15,-3 C-16,-11 -6,-14 -2,-8 C1,-15 13,-14 13,-5 C20,-6 23,4 16,8 C15,12 8,12 6,9 C2,13 -9,13 -13,9 Z" transform="translate(181 542)"/></g></g><g class="n cloud" data-cloud="disposicion:to" style="--i:18"><g class="cloud"><path d="M-13,9 C-21,9 -22,-1 -15,-3 C-16,-11 -6,-14 -2,-8 C1,-15 13,-14 13,-5 C20,-6 23,4 16,8 C15,12 8,12 6,9 C2,13 -9,13 -13,9 Z" transform="translate(691 542)"/></g></g><g class="n stock" data-id="poblacion" style="--i:19"><rect class="shape" x="378" y="224" width="116" height="56" rx="0"/>
 <g class="in"><text class="in" text-anchor="middle" dominant-baseline="central"><tspan x="436" y="252">Población</tspan></text></g></g><g class="n flow" data-id="nacimientos" style="--i:20"><g class="valve"><path d="M275,243L286,252L275,261ZM297,243L286,252L297,261Z"/></g>
 <line x1="286" y1="252" x2="286" y2="239" stroke="#000000" stroke-width="1.1"/><circle class="shape" cx="286" cy="236" r="3.4"/><text class="" text-anchor="middle" dominant-baseline="central"><tspan x="286" y="282.1">Nacimientos</tspan></text></g><g class="n flow" data-id="muertes" style="--i:21"><g class="valve"><path d="M575,243L586,252L575,261ZM597,243L586,252L597,261Z"/></g>

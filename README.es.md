@@ -1,13 +1,13 @@
-# Forja
+# Stockflow
 
 **Diagramas de Forrester (niveles y flujos) y diagramas causales con calidad de publicación, hechos por agentes de IA.**
 Servidor MCP · CLI · editor web en vivo · skill para Claude Code — sin dependencias, ~170 kB instalado.
 
 [English](README.md) · [Licencia: MIT](LICENSE)
 
-<p align="center"><img src="docs/forrester.svg" alt="Diagrama de Forrester generado por Forja en estilo académico" width="760"></p>
+<p align="center"><img src="docs/forrester.svg" alt="Diagrama de Forrester generado por Stockflow en estilo académico" width="760"></p>
 
-Forja permite que un asistente como Claude convierta un modelo de dinámica de sistemas en un diagrama limpio con una
+Stockflow permite que un asistente como Claude convierta un modelo de dinámica de sistemas en un diagrama limpio con una
 sola llamada: niveles, flujos, nubes, variables auxiliares, constantes, variables exógenas, retardos, tablas, canales
 de información con polaridad y lazos de realimentación R/B. Ordena todo automáticamente, revisa la notación, detecta
 los lazos y su polaridad, y exporta PDF/EPS/SVG vectoriales listos para revistas, tesis y presentaciones.
@@ -41,23 +41,23 @@ Necesita **Node.js ≥ 20**. Para exportar PDF/EPS/PNG usa `rsvg-convert` (librs
 **Plugin de Claude Code** (skill + servidor MCP):
 
 ```bash
-claude plugin marketplace add Jairodaniel-17/forja
-claude plugin install forja@forja
+claude plugin marketplace add Jairodaniel-17/stockflow
+claude plugin install stockflow@stockflow
 ```
 
 **Instalación local** (CLI + skill + registro del MCP; descarga un tarball, sin historial de git):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/forja/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/stockflow/master/install.sh | sh
 # opciones: --no-mcp, --no-skill, --uninstall
 ```
 
-**npm**: `npm install -g github:Jairodaniel-17/forja` y luego `claude mcp add -s user forja -- forja mcp`.
+**npm**: `npm install -g github:Jairodaniel-17/stockflow` y luego `claude mcp add -s user stockflow -- stockflow mcp`.
 
 **Otros clientes MCP** (Claude Desktop, Cursor, …):
 
 ```json
-{ "mcpServers": { "forja": { "command": "node", "args": ["/ruta/a/forja/bin/forja.js", "mcp"] } } }
+{ "mcpServers": { "stockflow": { "command": "node", "args": ["/ruta/a/stockflow/bin/stockflow.js", "mcp"] } } }
 ```
 
 ## Uso desde un agente de IA
@@ -97,20 +97,20 @@ Lazos: `type` `R`/`B`, `nodes` (el marcador se centra solo), `label`, `dir` `cw`
 ## CLI
 
 ```bash
-forja create examples/cacao.json --loops      # diagrama completo desde JSON
-forja new tienda --title "Inventario"         # o paso a paso
-forja add tienda nivel Inventario
-forja add tienda flujo Ventas --from inventario
-forja add tienda aux Demanda
-forja link tienda demanda ventas +
-forja analyze tienda
-forja meta tienda --figure 2 --caption "Estructura de inventario." --source "Elaboración propia" --legend
-forja render tienda -o tienda.pdf             # .eps .svg .png (--dpi 300) --style modern --lang en
-forja open tienda                             # editor en http://localhost:4610
-forja mcp                                     # servidor MCP por stdio
+stockflow create examples/cacao.json --loops      # diagrama completo desde JSON
+stockflow new tienda --title "Inventario"         # o paso a paso
+stockflow add tienda nivel Inventario
+stockflow add tienda flujo Ventas --from inventario
+stockflow add tienda aux Demanda
+stockflow link tienda demanda ventas +
+stockflow analyze tienda
+stockflow meta tienda --figure 2 --caption "Estructura de inventario." --source "Elaboración propia" --legend
+stockflow render tienda -o tienda.pdf             # .eps .svg .png (--dpi 300) --style modern --lang en
+stockflow open tienda                             # editor en http://localhost:4610
+stockflow mcp                                     # servidor MCP por stdio
 ```
 
-Los diagramas son archivos JSON en `~/.local/share/forja/diagrams` (`FORJA_HOME` lo cambia y `FORJA_PORT` cambia el
+Los diagramas son archivos JSON en `~/.local/share/stockflow/diagrams` (`STOCKFLOW_HOME` lo cambia y `STOCKFLOW_PORT` cambia el
 puerto del editor).
 
 ## Atajos del editor
@@ -120,7 +120,7 @@ puerto del editor).
 `L` ordenar · `F` encajar · `A` lazos y advertencias · `G` panel de figura · `T` tema · `M` animación ·
 `Ctrl+Z` / `Ctrl+Shift+Z` deshacer/rehacer · flechas para mover · arrastra una flecha para curvarla.
 
-<p align="center"><img src="docs/editor.png" alt="Editor en vivo de Forja" width="900"></p>
+<p align="center"><img src="docs/editor.png" alt="Editor en vivo de Stockflow" width="900"></p>
 
 ## Licencia
 

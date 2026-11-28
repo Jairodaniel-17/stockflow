@@ -5,9 +5,9 @@ import os from 'node:os';
 import { emptyDiagram, slug } from './model.js';
 import { layout } from './layout.js';
 
-export const HOME = process.env.FORJA_HOME || path.join(os.homedir(), '.local/share/forja');
+export const HOME = process.env.STOCKFLOW_HOME || path.join(os.homedir(), '.local/share/stockflow');
 export const DIR = path.join(HOME, 'diagrams');
-export const PORT = Number(process.env.FORJA_PORT || 4610);
+export const PORT = Number(process.env.STOCKFLOW_PORT || 4610);
 fs.mkdirSync(DIR, { recursive: true });
 
 const file = (id) => path.join(DIR, `${slug(id)}.json`);
@@ -16,7 +16,7 @@ export function exists(id) { return fs.existsSync(file(id)); }
 
 export function load(id) {
   const p = file(id);
-  if (!fs.existsSync(p)) throw new Error(`No existe el diagrama "${id}". Usa diagram_list / "forja ls".`);
+  if (!fs.existsSync(p)) throw new Error(`No existe el diagrama "${id}". Usa diagram_list / "stockflow ls".`);
   return JSON.parse(fs.readFileSync(p, 'utf8'));
 }
 

@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "forja": {
+    "stockflow": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/bin/forja.js", "mcp"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/bin/stockflow.js", "mcp"]
     }
   }
 }

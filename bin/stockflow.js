@@ -1,35 +1,35 @@
 #!/usr/bin/env node
-// CLI de Forja: diagramas de Forrester y causales.
+// CLI de Stockflow: diagramas de Forrester y causales.
 import fs from 'node:fs';
 import * as api from '../src/api.js';
 import { NOTATION } from '../src/model.js';
 
-const HELP = `forja — diagramas de Forrester y causales (SVG animado, MCP y visor en vivo)
+const HELP = `stockflow — diagramas de Forrester y causales (SVG animado, MCP y visor en vivo)
 
 Uso:
-  forja new <id> [--title T] [--causal]          crea un diagrama vacío
-  forja create <archivo.json|-> [--replace] [--loops]
+  stockflow new <id> [--title T] [--causal]          crea un diagrama vacío
+  stockflow create <archivo.json|-> [--replace] [--loops]
                                                  crea uno completo desde JSON (nodes/links/loops)
-  forja apply <id> <archivo.json|->              agrega/actualiza elementos desde JSON
-  forja add <id> <tipo> <etiqueta> [--id X] [--from N] [--to N] [--x 10 --y 20]
+  stockflow apply <id> <archivo.json|->              agrega/actualiza elementos desde JSON
+  stockflow add <id> <tipo> <etiqueta> [--id X] [--from N] [--to N] [--x 10 --y 20]
         tipos: stock|nivel, flow|flujo, aux, constant, exogenous, delay, table, variable
-  forja link <id> <desde> <hacia> [+|-] [--curve 0.3] [--delay]
-  forja loop <id> R|B [nodo1 nodo2 ...] [--label L]
-  forja rm <id> <elemento...>                    elimina nodos, enlaces o lazos
-  forja layout <id>                              recalcula el layout automático
-  forja analyze <id>                             lazos (R/B) y advertencias de notación
-  forja render <id> [-o salida.svg|pdf|eps|png] [--legend] [--style academic|modern] [--lang es|en]
+  stockflow link <id> <desde> <hacia> [+|-] [--curve 0.3] [--delay]
+  stockflow loop <id> R|B [nodo1 nodo2 ...] [--label L]
+  stockflow rm <id> <elemento...>                    elimina nodos, enlaces o lazos
+  stockflow layout <id>                              recalcula el layout automático
+  stockflow analyze <id>                             lazos (R/B) y advertencias de notación
+  stockflow render <id> [-o salida.svg|pdf|eps|png] [--legend] [--style academic|modern] [--lang es|en]
         [--dpi 300] [--theme light|dark] [--animate] [--no-caption]
-  forja meta <id> [--caption "…"] [--figure 3] [--source "…"] [--lang en] [--style modern]
-  forja show <id>                                imprime el JSON
-  forja ls                                       lista diagramas
-  forja delete <id>
-  forja open [id]                                abre el visor web (lo arranca si hace falta)
-  forja serve [--port 4610]                      visor web en vivo
-  forja mcp                                      servidor MCP por stdio
-  forja notation                                 guía de símbolos
+  stockflow meta <id> [--caption "…"] [--figure 3] [--source "…"] [--lang en] [--style modern]
+  stockflow show <id>                                imprime el JSON
+  stockflow ls                                       lista diagramas
+  stockflow delete <id>
+  stockflow open [id]                                abre el visor web (lo arranca si hace falta)
+  stockflow serve [--port 4610]                      visor web en vivo
+  stockflow mcp                                      servidor MCP por stdio
+  stockflow notation                                 guía de símbolos
 
-Diagramas en: ${api.store.DIR}  (FORJA_HOME para cambiarlo)`;
+Diagramas en: ${api.store.DIR}  (STOCKFLOW_HOME para cambiarlo)`;
 
 const argv = process.argv.slice(2);
 const flags = {}, pos = [];
@@ -104,7 +104,7 @@ try {
     case 'ls': case 'list': {
       const L = api.store.list();
       if (flags.json) { out(L); break; }
-      if (!L.length) console.log('Sin diagramas. Prueba: forja create examples/poblacion.json');
+      if (!L.length) console.log('Sin diagramas. Prueba: stockflow create examples/poblacion.json');
       for (const d of L) console.log(`${d.id.padEnd(28)} ${d.type.padEnd(9)} ${String(d.nodes).padStart(3)} nodos  ${d.title}`);
       break;
     }

@@ -1,10 +1,10 @@
-// Prueba rápida sin dependencias: crea, analiza y exporta en un FORJA_HOME temporal.
+// Prueba rápida sin dependencias: crea, analiza y exporta en un STOCKFLOW_HOME temporal.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
-process.env.FORJA_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'forja-test-'));
+process.env.STOCKFLOW_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'stockflow-test-'));
 const api = await import('../src/api.js');
 const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
 
@@ -21,5 +21,5 @@ const a = api.analyze({ id: 'poblacion' });
 assert.ok(a.loops.some((l) => l.type === 'R') && a.loops.some((l) => l.type === 'B'), 'poblacion: lazos R y B');
 const c = api.analyze({ id: 'residuos_causal' });
 assert.equal(c.loops.length, 4);
-fs.rmSync(process.env.FORJA_HOME, { recursive: true, force: true });
+fs.rmSync(process.env.STOCKFLOW_HOME, { recursive: true, force: true });
 console.log('ok — 3 ejemplos creados, analizados y renderizados');

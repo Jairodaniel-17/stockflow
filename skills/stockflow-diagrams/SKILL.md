@@ -1,19 +1,19 @@
 ---
-name: forja-diagrams
-description: Build publication-quality system dynamics diagrams — Forrester stock-and-flow diagrams (levels, rates, auxiliaries, constants, exogenous variables, delays, lookup tables, clouds) and causal loop diagrams with polarities and R/B loops — using the Forja MCP server or the `forja` CLI, and export them as PDF, EPS, SVG or PNG for papers, theses and slides. Use when the user asks for a Forrester diagram, stock-and-flow diagram, "diagrama de Forrester", "diagrama causal", causal loop diagram (CLD), feedback loop map or a system dynamics model drawing. Not for running simulations.
+name: stockflow-diagrams
+description: Build publication-quality system dynamics diagrams — Forrester stock-and-flow diagrams (levels, rates, auxiliaries, constants, exogenous variables, delays, lookup tables, clouds) and causal loop diagrams with polarities and R/B loops — using the Stockflow MCP server or the `stockflow` CLI, and export them as PDF, EPS, SVG or PNG for papers, theses and slides. Use when the user asks for a Forrester diagram, stock-and-flow diagram, "diagrama de Forrester", "diagrama causal", causal loop diagram (CLD), feedback loop map or a system dynamics model drawing. Not for running simulations.
 ---
 
-# Forja: Forrester and causal loop diagrams
+# Stockflow: Forrester and causal loop diagrams
 
-Forja draws system dynamics diagrams; it does **not** simulate. Prefer the MCP tools (`diagram_*`); if they are not
-available use the CLI (`forja …`, or `node <repo>/bin/forja.js …`). Both read and write the same store, and the live
-viewer (`diagram_open` / `forja open`) refreshes by itself.
+Stockflow draws system dynamics diagrams; it does **not** simulate. Prefer the MCP tools (`diagram_*`); if they are not
+available use the CLI (`stockflow …`, or `node <repo>/bin/stockflow.js …`). Both read and write the same store, and the live
+viewer (`diagram_open` / `stockflow open`) refreshes by itself.
 
 ## Workflow
 
 1. **Model first, then draw.** List the stocks (what accumulates), the flows that fill/drain each stock, and the
    auxiliaries, constants and exogenous inputs that drive each flow. Decide every link's polarity.
-2. **Create everything in one call** with `diagram_create` (or `forja create file.json`). Omit `x`/`y`: the automatic
+2. **Create everything in one call** with `diagram_create` (or `stockflow create file.json`). Omit `x`/`y`: the automatic
    layout places nodes. Set `auto_loops: true` to add R/B markers for the detected feedback loops.
 3. **Check** with `diagram_analyze`: fix every notation warning and confirm the loop polarities make sense.
 4. **Look at it**: `diagram_render` with `preview: true` returns a PNG. If labels cross or links are confusing,
@@ -68,12 +68,12 @@ produced in the modern style.
 ## CLI quick reference
 
 ```bash
-forja create model.json --loops            # full diagram from JSON
-forja add <id> stock "Inventory"           # incremental edits
-forja add <id> flow "Sales" --from inventory
-forja link <id> demand sales +
-forja analyze <id>
-forja meta <id> --figure 2 --caption "…" --source "…" --lang en --legend
-forja render <id> -o figure.pdf            # .eps .svg .png (--dpi 300)
-forja open <id>                            # live viewer at http://localhost:4610
+stockflow create model.json --loops            # full diagram from JSON
+stockflow add <id> stock "Inventory"           # incremental edits
+stockflow add <id> flow "Sales" --from inventory
+stockflow link <id> demand sales +
+stockflow analyze <id>
+stockflow meta <id> --figure 2 --caption "…" --source "…" --lang en --legend
+stockflow render <id> -o figure.pdf            # .eps .svg .png (--dpi 300)
+stockflow open <id>                            # live viewer at http://localhost:4610
 ```

@@ -1,10 +1,10 @@
 {
-  "name": "forja",
+  "name": "stockflow",
   "version": "0.2.0",
   "description": "Publication-quality Forrester (stock-and-flow) and causal loop diagrams: MCP server + skill.",
   "author": { "name": "Jairo Mendoza", "url": "https://github.com/Jairodaniel-17" },
-  "homepage": "https://github.com/Jairodaniel-17/forja",
-  "repository": "https://github.com/Jairodaniel-17/forja",
+  "homepage": "https://github.com/Jairodaniel-17/stockflow",
+  "repository": "https://github.com/Jairodaniel-17/stockflow",
   "license": "MIT",
   "keywords": ["system-dynamics", "forrester", "causal-loop-diagram", "diagram", "mcp"]
 }

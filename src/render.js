@@ -35,56 +35,56 @@ function styleBlock(opts, ST) {
   const theme = opts.theme || 'light';
   const PAL = PALETTES[opts.style] || MODERN;
   let vars;
-  if (theme === 'auto') vars = `.fj{${cssVars(PAL.light)}}@media (prefers-color-scheme:dark){.fj{${cssVars(PAL.dark)}}}`;
-  else vars = `.fj{${cssVars(PAL[theme] || PAL.light)}}`;
+  if (theme === 'auto') vars = `.sf{${cssVars(PAL.light)}}@media (prefers-color-scheme:dark){.sf{${cssVars(PAL.dark)}}}`;
+  else vars = `.sf{${cssVars(PAL[theme] || PAL.light)}}`;
   const dashLen = ST.dash.split(' ').reduce((a, b) => a + Number(b), 0);
   const anim = opts.animate ? `
-.fj .il .ln{animation:fjdash 1.1s linear infinite}
-.fj.causal .il .ln{stroke-dasharray:none;animation:none}
-.fj .wave{animation:fjwave 3.2s linear infinite}
-.fj .loop .arc{transform-box:fill-box;transform-origin:center;animation:fjspin 9s linear infinite}
-.fj .loop.ccw .arc{animation-direction:reverse}
-@keyframes fjdash{to{stroke-dashoffset:-${dashLen}}}
-@keyframes fjwave{from{transform:translateX(0)}to{transform:translateX(-40px)}}
-@keyframes fjspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.fj *{animation:none!important}.fj .pt{display:none}}` : '';
+.sf .il .ln{animation:sfdash 1.1s linear infinite}
+.sf.causal .il .ln{stroke-dasharray:none;animation:none}
+.sf .wave{animation:sfwave 3.2s linear infinite}
+.sf .loop .arc{transform-box:fill-box;transform-origin:center;animation:sfspin 9s linear infinite}
+.sf .loop.ccw .arc{animation-direction:reverse}
+@keyframes sfdash{to{stroke-dashoffset:-${dashLen}}}
+@keyframes sfwave{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+@keyframes sfspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sf *{animation:none!important}.sf .pt{display:none}}` : '';
   const intro = opts.intro ? `
-.fj .n,.fj .loop{transform-box:fill-box;transform-origin:center;animation:fjpop .55s cubic-bezier(.2,.9,.3,1.25) backwards;animation-delay:calc(var(--i)*22ms)}
-.fj .il,.fj .pipe{animation:fjfade .7s ease backwards;animation-delay:calc(var(--i)*22ms + 120ms)}
-@keyframes fjpop{from{opacity:0;transform:scale(.6)}}
-@keyframes fjfade{from{opacity:0}}` : '';
+.sf .n,.sf .loop{transform-box:fill-box;transform-origin:center;animation:sfpop .55s cubic-bezier(.2,.9,.3,1.25) backwards;animation-delay:calc(var(--i)*22ms)}
+.sf .il,.sf .pipe{animation:sffade .7s ease backwards;animation-delay:calc(var(--i)*22ms + 120ms)}
+@keyframes sfpop{from{opacity:0;transform:scale(.6)}}
+@keyframes sffade{from{opacity:0}}` : '';
   return `<style>${vars}
-.fj{font-family:${ST.font};font-size:${FONT}px}
-.fj text{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:${ST.halo}px;stroke-linejoin:round}
-.fj text{font-family:${ST.font}}
-.fj .in text,.fj text.in{stroke:none}
-.fj .shape{fill:var(--surface);stroke:var(--ink);stroke-width:${ST.shape}}
-.fj .stock .shape{fill:var(--stock)}
-.fj .il .ln{fill:none;stroke:var(--info);stroke-width:${ST.info};stroke-linecap:${opts.style === 'academic' ? 'butt' : 'round'};stroke-dasharray:${ST.dash}}
-.fj.causal .il .ln{stroke-width:${ST.causal};stroke-dasharray:none}
-.fj .il .ah{fill:var(--info)}
-.fj .pol circle{fill:var(--bg);stroke-width:1.3}
-.fj .pol.p circle{stroke:var(--pos)}.fj .pol.p text{fill:var(--pos)}
-.fj .pol.m circle{stroke:var(--neg)}.fj .pol.m text{fill:var(--neg)}
-.fj .pol text{stroke:none;font-weight:700;font-size:12px}
-.fj .pol.t text{font-weight:400;font-size:15px;stroke:var(--bg);stroke-width:3px;fill:var(--ink)}
-.fj .pipe .o{fill:none;stroke:var(--pipe);stroke-width:${ST.pipeO};stroke-linejoin:miter}
-.fj .pipe .i{fill:none;stroke:var(--bg);stroke-width:${ST.pipeI};stroke-linejoin:miter}
-.fj .pipe .ah{fill:var(--pipe)}
-.fj .pt{fill:var(--particle)}
-.fj .valve path{fill:var(--surface);stroke:var(--ink);stroke-width:${ST.valve};stroke-linejoin:miter}
-.fj .cloud path{fill:var(--surface);stroke:var(--${ST.cloud});stroke-width:${ST.shape}}
-.fj .shadow text{fill:var(--muted);font-style:italic}
-.fj .loop .arc{fill:none;stroke-width:${ST.loopW};stroke-linecap:round}
-.fj .loop.R .arc,.fj .loop.R .lh{stroke:var(--loopR);fill:none}.fj .loop.R .ahd{fill:var(--loopR)}.fj .loop.R .lt{fill:var(--loopR)}
-.fj .loop.B .arc{stroke:var(--loopB)}.fj .loop.B .ahd{fill:var(--loopB)}.fj .loop.B .lt{fill:var(--loopB)}
-.fj .loop .lt{font-weight:${opts.style === 'academic' ? 700 : 800};font-size:${opts.style === 'academic' ? 13 : 14}px;stroke:none}
-.fj .loop .ll{font-size:11px;fill:var(--muted)${opts.style === 'academic' ? ';font-style:italic' : ''}}
-.fj .title{font-size:20px;font-weight:700;letter-spacing:-.01em}
-.fj .cap{font-size:13px}.fj .cap .fn{font-weight:700}.fj .src{font-size:11.5px;font-style:italic}
-.fj .leg text{font-size:11.5px;stroke:none}.fj .leg .lf{fill:none;stroke:var(--muted);stroke-width:.6}
-.fj .liq{fill:var(--liquid);opacity:.13}
-.fj .sel .shape,.fj .sel .valve path{stroke:var(--accent);stroke-width:2.4}
+.sf{font-family:${ST.font};font-size:${FONT}px}
+.sf text{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:${ST.halo}px;stroke-linejoin:round}
+.sf text{font-family:${ST.font}}
+.sf .in text,.sf text.in{stroke:none}
+.sf .shape{fill:var(--surface);stroke:var(--ink);stroke-width:${ST.shape}}
+.sf .stock .shape{fill:var(--stock)}
+.sf .il .ln{fill:none;stroke:var(--info);stroke-width:${ST.info};stroke-linecap:${opts.style === 'academic' ? 'butt' : 'round'};stroke-dasharray:${ST.dash}}
+.sf.causal .il .ln{stroke-width:${ST.causal};stroke-dasharray:none}
+.sf .il .ah{fill:var(--info)}
+.sf .pol circle{fill:var(--bg);stroke-width:1.3}
+.sf .pol.p circle{stroke:var(--pos)}.sf .pol.p text{fill:var(--pos)}
+.sf .pol.m circle{stroke:var(--neg)}.sf .pol.m text{fill:var(--neg)}
+.sf .pol text{stroke:none;font-weight:700;font-size:12px}
+.sf .pol.t text{font-weight:400;font-size:15px;stroke:var(--bg);stroke-width:3px;fill:var(--ink)}
+.sf .pipe .o{fill:none;stroke:var(--pipe);stroke-width:${ST.pipeO};stroke-linejoin:miter}
+.sf .pipe .i{fill:none;stroke:var(--bg);stroke-width:${ST.pipeI};stroke-linejoin:miter}
+.sf .pipe .ah{fill:var(--pipe)}
+.sf .pt{fill:var(--particle)}
+.sf .valve path{fill:var(--surface);stroke:var(--ink);stroke-width:${ST.valve};stroke-linejoin:miter}
+.sf .cloud path{fill:var(--surface);stroke:var(--${ST.cloud});stroke-width:${ST.shape}}
+.sf .shadow text{fill:var(--muted);font-style:italic}
+.sf .loop .arc{fill:none;stroke-width:${ST.loopW};stroke-linecap:round}
+.sf .loop.R .arc,.sf .loop.R .lh{stroke:var(--loopR);fill:none}.sf .loop.R .ahd{fill:var(--loopR)}.sf .loop.R .lt{fill:var(--loopR)}
+.sf .loop.B .arc{stroke:var(--loopB)}.sf .loop.B .ahd{fill:var(--loopB)}.sf .loop.B .lt{fill:var(--loopB)}
+.sf .loop .lt{font-weight:${opts.style === 'academic' ? 700 : 800};font-size:${opts.style === 'academic' ? 13 : 14}px;stroke:none}
+.sf .loop .ll{font-size:11px;fill:var(--muted)${opts.style === 'academic' ? ';font-style:italic' : ''}}
+.sf .title{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.sf .cap{font-size:13px}.sf .cap .fn{font-weight:700}.sf .src{font-size:11.5px;font-style:italic}
+.sf .leg text{font-size:11.5px;stroke:none}.sf .leg .lf{fill:none;stroke:var(--muted);stroke-width:.6}
+.sf .liq{fill:var(--liquid);opacity:.13}
+.sf .sel .shape,.sf .sel .valve path{stroke:var(--accent);stroke-width:2.4}
 ${anim}${intro}</style>`;
 }
 
@@ -198,7 +198,7 @@ function nodeSvg(n, s, i, sel, ST) {
   switch (n.type) {
     case 'stock': {
       const w = s.w, h = s.h, x0 = x - w / 2, y0 = y - h / 2;
-      const cid = `fjc_${n.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+      const cid = `sfc_${n.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
       const lvl = y0 + h * 0.62;
       let wave = '';
       for (let k = 0; k < Math.ceil(w / 40) + 2; k++) wave += `q10,-4 20,0 t20,0 `;
@@ -536,7 +536,7 @@ export function render(d, opts = {}) {
   const vx = e.x0 - pad - extraW, vy = e.y0 - pad - titleH, vw = dw + pad * 2 + extraW * 2, vh = e.y1 - e.y0 + pad * 2 + titleH + footH;
   let i = 0;
   const out = [];
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" class="fj ${d.type === 'causal' ? 'causal' : 'forrester'} ${opts.style}" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" width="${Math.ceil(vw)}" height="${Math.ceil(vh)}">`);
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" class="sf ${d.type === 'causal' ? 'causal' : 'forrester'} ${opts.style}" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" width="${Math.ceil(vw)}" height="${Math.ceil(vh)}">`);
   if (d.title) out.push(`<title>${esc(d.title)}</title>`);
   out.push(styleBlock(opts, ST));
   if (opts.background) out.push(`<rect x="${f(vx - 5000)}" y="${f(vy - 5000)}" width="${f(vw + 10000)}" height="${f(vh + 10000)}" fill="var(--bg)"/>`);

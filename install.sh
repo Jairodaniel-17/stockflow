@@ -1,19 +1,19 @@
 #!/usr/bin/env sh
-# Forja installer — lightweight local install (~170 kB, zero npm dependencies).
+# Stockflow installer — lightweight local install (~170 kB, zero npm dependencies).
 #
-#   curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/forja/master/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/stockflow/master/install.sh | sh
 #   ./install.sh                 # from a local clone
 #   ./install.sh --no-mcp        # skip registering the MCP server in Claude Code
 #   ./install.sh --no-skill      # skip installing the Claude Code skill
 #   ./install.sh --uninstall
 set -eu
 
-REPO="Jairodaniel-17/forja"
-BRANCH="${FORJA_BRANCH:-master}"
-APP="${FORJA_APP:-$HOME/.local/share/forja/app}"
-BIN_DIR="${FORJA_BIN:-$HOME/.local/bin}"
+REPO="Jairodaniel-17/stockflow"
+BRANCH="${STOCKFLOW_BRANCH:-master}"
+APP="${STOCKFLOW_APP:-$HOME/.local/share/stockflow/app}"
+BIN_DIR="${STOCKFLOW_BIN:-$HOME/.local/bin}"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-SKILL_DIR="$CLAUDE_DIR/skills/forja-diagrams"
+SKILL_DIR="$CLAUDE_DIR/skills/stockflow-diagrams"
 MCP=1; SKILL=1; UNINSTALL=0
 for a in "$@"; do
   case "$a" in
@@ -28,15 +28,15 @@ done
 say() { printf '\033[1m›\033[0m %s\n' "$*"; }
 
 if [ "$UNINSTALL" = 1 ]; then
-  command -v claude >/dev/null 2>&1 && claude mcp remove -s user forja >/dev/null 2>&1 || true
-  rm -rf "$APP" "$SKILL_DIR" "$BIN_DIR/forja"
-  say "Forja removed (your diagrams in ~/.local/share/forja/diagrams were kept)."
+  command -v claude >/dev/null 2>&1 && claude mcp remove -s user stockflow >/dev/null 2>&1 || true
+  rm -rf "$APP" "$SKILL_DIR" "$BIN_DIR/stockflow"
+  say "Stockflow removed (your diagrams in ~/.local/share/stockflow/diagrams were kept)."
   exit 0
 fi
 
-command -v node >/dev/null 2>&1 || { echo "Forja needs Node.js >= 20 (https://nodejs.org)." >&2; exit 1; }
+command -v node >/dev/null 2>&1 || { echo "Stockflow needs Node.js >= 20 (https://nodejs.org)." >&2; exit 1; }
 NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]')
-[ "$NODE_MAJOR" -ge 20 ] || { echo "Forja needs Node.js >= 20 (found $(node -v))." >&2; exit 1; }
+[ "$NODE_MAJOR" -ge 20 ] || { echo "Stockflow needs Node.js >= 20 (found $(node -v))." >&2; exit 1; }
 
 PARTS="bin src web skills examples LICENSE package.json"
 TMP=$(mktemp -d)
@@ -44,7 +44,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 HERE=""
 case "$0" in *install.sh) HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd || echo "") ;; esac
-if [ -n "$HERE" ] && [ -f "$HERE/bin/forja.js" ] && [ -f "$HERE/src/render.js" ]; then
+if [ -n "$HERE" ] && [ -f "$HERE/bin/stockflow.js" ] && [ -f "$HERE/src/render.js" ]; then
   say "Installing from local copy $HERE"
   for p in $PARTS; do cp -R "$HERE/$p" "$TMP/"; done
 else
@@ -58,25 +58,25 @@ fi
 
 mkdir -p "$(dirname "$APP")" "$BIN_DIR"
 rm -rf "$APP"; mv "$TMP" "$APP"; trap - EXIT
-chmod +x "$APP/bin/forja.js"
-ln -sf "$APP/bin/forja.js" "$BIN_DIR/forja"
-say "CLI: $BIN_DIR/forja  ($(du -sh "$APP" | cut -f1) on disk)"
+chmod +x "$APP/bin/stockflow.js"
+ln -sf "$APP/bin/stockflow.js" "$BIN_DIR/stockflow"
+say "CLI: $BIN_DIR/stockflow  ($(du -sh "$APP" | cut -f1) on disk)"
 
 if [ "$SKILL" = 1 ]; then
   mkdir -p "$CLAUDE_DIR/skills"; rm -rf "$SKILL_DIR"
-  cp -R "$APP/skills/forja-diagrams" "$SKILL_DIR"
+  cp -R "$APP/skills/stockflow-diagrams" "$SKILL_DIR"
   say "Skill: $SKILL_DIR"
 fi
 
 if [ "$MCP" = 1 ]; then
   if command -v claude >/dev/null 2>&1; then
-    claude mcp remove -s user forja >/dev/null 2>&1 || true
-    claude mcp add -s user forja -- node "$APP/bin/forja.js" mcp >/dev/null && say "MCP server 'forja' registered in Claude Code (user scope)"
+    claude mcp remove -s user stockflow >/dev/null 2>&1 || true
+    claude mcp add -s user stockflow -- node "$APP/bin/stockflow.js" mcp >/dev/null && say "MCP server 'stockflow' registered in Claude Code (user scope)"
   else
-    say "Claude Code not found. Register the MCP server in your client with: node $APP/bin/forja.js mcp"
+    say "Claude Code not found. Register the MCP server in your client with: node $APP/bin/stockflow.js mcp"
   fi
 fi
 
 command -v rsvg-convert >/dev/null 2>&1 || say "Optional: install librsvg (rsvg-convert) for PDF/EPS/PNG export."
 case ":$PATH:" in *":$BIN_DIR:"*) ;; *) say "Add $BIN_DIR to your PATH." ;; esac
-say "Done. Try: forja create $APP/examples/poblacion.json && forja open poblacion"
+say "Done. Try: stockflow create $APP/examples/poblacion.json && stockflow open poblacion"

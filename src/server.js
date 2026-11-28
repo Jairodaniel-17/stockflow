@@ -16,7 +16,7 @@ export function serve({ port = store.PORT, host = '127.0.0.1' } = {}) {
   const clients = new Set();
   const cache = new Map();
   const readCached = (p) => { if (!cache.has(p)) cache.set(p, fs.readFileSync(path.join(ROOT, p))); return cache.get(p); };
-  if (process.env.FORJA_DEV) setInterval(() => cache.clear(), 500);
+  if (process.env.STOCKFLOW_DEV) setInterval(() => cache.clear(), 500);
 
   let timer = null; const pending = new Set();
   fs.watch(store.DIR, (ev, file) => {
@@ -83,6 +83,6 @@ export function serve({ port = store.PORT, host = '127.0.0.1' } = {}) {
       json(res, { error: e.message }, 400);
     }
   });
-  srv.listen(port, host, () => process.stderr.write(`Forja → http://localhost:${port}  (diagramas en ${store.DIR})\n`));
+  srv.listen(port, host, () => process.stderr.write(`Stockflow → http://localhost:${port}  (diagramas en ${store.DIR})\n`));
   return srv;
 }
