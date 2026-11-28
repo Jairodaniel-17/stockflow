@@ -1,0 +1,19 @@
+{
+  "id": "residuos_causal", "title": "Diagrama causal de residuos", "type": "causal",
+  "nodes": [
+    {"id":"nace","label":"Nace"},{"id":"poblacion","label":"Población"},{"id":"muere","label":"Muere"},
+    {"id":"generacion","label":"Generación de residuos"},{"id":"residuos","label":"Residuos"},
+    {"id":"calidad","label":"Calidad ambiental"},{"id":"disposicion","label":"Disposición final"}
+  ],
+  "links": [
+    {"from":"nace","to":"poblacion","polarity":"+"},{"from":"poblacion","to":"nace","polarity":"+"},
+    {"from":"poblacion","to":"muere","polarity":"+"},{"from":"muere","to":"poblacion","polarity":"-"},
+    {"from":"poblacion","to":"generacion","polarity":"+"},{"from":"generacion","to":"residuos","polarity":"+"},
+    {"from":"residuos","to":"calidad","polarity":"-"},{"from":"calidad","to":"muere","polarity":"-"},
+    {"from":"residuos","to":"disposicion","polarity":"+"},{"from":"disposicion","to":"residuos","polarity":"-","delay":true}
+  ],
+  "loops": [
+    {"type":"R","nodes":["nace","poblacion"]},{"type":"B","nodes":["poblacion","muere"]},
+    {"type":"B","nodes":["residuos","disposicion"]}
+  ]
+}

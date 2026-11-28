@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forja</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6bff'/%3E%3Cpath d='M7 16h18' stroke='white' stroke-width='3'/%3E%3Cpath d='M11 10l5 6-5 6zM21 10l-5 6 5 6z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#ffffff;--canvas:#ffffff;--side:#f6f7f9;--hover:#eceef2;--active:#e3e7ef;--ink:#1c2230;--muted:#6b7383;--faint:#9aa1ae;--accent:#2f6bff;--accent-ink:#fff;--dot:#dfe3ea;--pop:#ffffff;--pop-shadow:0 8px 28px rgba(15,20,30,.14),0 1px 3px rgba(15,20,30,.08);--warn:#c77700;--danger:#e5383b}
+:root[data-theme=dark]{--bg:#0b0e14;--canvas:#0b0e14;--side:#0f131a;--hover:#171c26;--active:#1d2431;--ink:#e7ecf3;--muted:#8b94a7;--faint:#5d6576;--accent:#6f9dff;--accent-ink:#0b0e14;--dot:#1a2030;--pop:#121722;--pop-shadow:0 10px 30px rgba(0,0,0,.5);--warn:#ffb547;--danger:#ff6b6e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 Inter,"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;border-radius:6px;padding:6px 9px}
+button:hover{background:var(--hover)}
+button:active{background:var(--active)}
+#app{display:grid;grid-template-columns:240px 1fr;height:100%}
+#app.collapsed{grid-template-columns:0 1fr}
+aside{background:var(--side);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;padding:16px 16px 10px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand svg{flex:none}
+.new{display:flex;gap:6px;padding:4px 12px 10px}
+.new button{flex:1;background:var(--hover);font-weight:600;font-size:12px;padding:8px}
+.new button:hover{background:var(--active)}
+#list{overflow:auto;flex:1;padding:0 8px 12px}
+.item{display:block;width:100%;text-align:left;padding:9px 10px;margin:1px 0;border-radius:6px}
+.item .t{font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{color:var(--faint);font-size:11px;margin-top:1px}
+.item.on{background:var(--active)}
+.foot{padding:10px 16px;color:var(--faint);font-size:11px}
+main{position:relative;overflow:hidden;background:var(--canvas)}
+#stage{position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:22px 22px;touch-action:none;cursor:default}
+#stage.pan{cursor:grabbing}
+#stage.tool{cursor:crosshair}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+#stage svg [data-id],#stage svg [data-cloud],#stage svg [data-loop]{cursor:grab}
+#stage svg [data-link]{cursor:pointer}
+#stage svg .hl{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 70%,transparent))}
+#stage svg .dim{opacity:.18;transition:opacity .15s}
+.bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.bar>*{pointer-events:auto}
+.panel{background:var(--pop);box-shadow:var(--pop-shadow);border-radius:9px}
+.titlebox{display:flex;align-items:center;gap:2px;padding:4px}
+#title{border:0;background:none;font-weight:650;font-size:14px;padding:6px 8px;border-radius:6px;min-width:60px;width:220px;outline:none}
+#title:hover,#title:focus{background:var(--hover)}
+.tools{display:flex;padding:4px;gap:1px}
+.tools button{display:flex;align-items:center;justify-content:center;width:34px;height:32px;padding:0;position:relative}
+.tools button.on{background:var(--accent);color:var(--accent-ink)}
+.tools .sep{width:1px;background:var(--hover);margin:6px 3px}
+.tools svg{width:22px;height:22px;overflow:visible}
+.spacer{flex:1}
+.tip{position:fixed;z-index:50;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:5px;font-size:11.5px;pointer-events:none;white-space:nowrap;opacity:0}
+.tip.on{opacity:1}
+.menu{position:absolute;z-index:40;min-width:200px;padding:5px}
+.menu button{display:flex;width:100%;text-align:left;justify-content:space-between;gap:16px;padding:7px 10px}
+.menu button kbd{color:var(--faint);font:inherit;font-size:11px}
+#insp{position:absolute;top:64px;right:12px;width:268px;padding:14px;display:none;max-height:calc(100% - 140px);overflow:auto}
+#insp.on{display:block}
+#insp h3{margin:0 0 10px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.f{margin-bottom:10px}
+.f label{display:block;color:var(--muted);font-size:11.5px;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;background:var(--hover);border:0;border-radius:6px;padding:8px 9px;outline:none}
+.f input:focus,.f select:focus,.f textarea:focus{background:var(--active)}
+.seg{display:flex;background:var(--hover);border-radius:6px;padding:2px}
+.seg button{flex:1;padding:6px 0;font-weight:600}
+.seg button.on{background:var(--pop);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.row{display:flex;gap:6px}
+.danger{color:var(--danger)}
+#status{position:absolute;left:12px;bottom:12px;display:flex;gap:2px;padding:4px;align-items:center}
+#status button{font-variant-numeric:tabular-nums;color:var(--muted)}
+#warn{color:var(--warn)}
+#anal{position:absolute;left:12px;bottom:58px;width:360px;max-height:50%;overflow:auto;padding:12px;display:none}
+#anal.on{display:block}
+#anal h3{margin:4px 4px 8px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#anal .lp{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:7px 8px}
+#anal .badge{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:11px;color:#fff}
+#anal .R{background:#ff7a1a}#anal .B{background:#7c4dff}#anal .Q{background:var(--faint)}
+#anal .w{color:var(--warn);padding:5px 8px;font-size:12px}
+#empty{position:absolute;inset:0;display:none;place-items:center;color:var(--muted);text-align:center;pointer-events:none}
+#empty.on{display:grid}
+#empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+#empty code{background:var(--hover);padding:2px 6px;border-radius:4px}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 14px;display:none}
+#toast.on{display:block}
+@media (max-width:720px){#app{grid-template-columns:0 1fr}#title{width:120px}.tools{overflow-x:auto;max-width:calc(100vw - 24px)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M6 16h20" stroke="var(--accent-ink)" stroke-width="3"/><path d="M11 10l5 6-5 6zM21 10l-5 6 5 6z" fill="var(--accent-ink)"/></svg>Forja</div>
+    <div class="new"><button data-new="forrester">+ Forrester</button><button data-new="causal">+ Causal</button></div>
+    <div id="list"></div>
+    <div class="foot">MCP + CLI · <span id="dir"></span></div>
+  </aside>
+  <main>
+    <div id="stage"></div>
+    <div id="empty"><div><b>Sin diagrama abierto</b>Crea uno aquí o pídele a tu IA que use <code>diagram_create</code><br>o en la terminal: <code>forja new mi_modelo</code></div></div>
+    <div class="bar">
+      <div class="panel titlebox"><button id="side" data-tip="Panel lateral  [">☰</button><input id="title" spellcheck="false"></div>
+      <div class="panel tools" id="tools"></div>
+      <div class="spacer"></div>
+      <div class="panel tools">
+        <button id="bAnal" data-tip="Lazos y advertencias  A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="33 11"/><path d="M17.5 5.5l1.2 4.2-4.2-.6z" fill="currentColor"/></svg></button>
+        <button id="bLayout" data-tip="Ordenar automáticamente  L"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><rect x="8.5" y="14" width="7" height="6" rx="1.5"/></svg></button>
+        <button id="bFit" data-tip="Encajar en pantalla  F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button id="bAnim" data-tip="Animación  M"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></button>
+        <button id="bTheme" data-tip="Tema claro/oscuro  T"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+        <button id="bExport" data-tip="Exportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg></button>
+      </div>
+    </div>
+    <div class="panel" id="insp"></div>
+    <div class="panel" id="anal"></div>
+    <div class="panel" id="status"><button id="zoom" data-tip="100 %  0">100%</button><button id="warn" data-tip="Advertencias de notación"></button><button id="undo" data-tip="Deshacer  Ctrl+Z">↶</button><button id="redo" data-tip="Rehacer  Ctrl+Shift+Z">↷</button></div>
+    <div class="panel" id="toast"></div>
+  </main>
+</div>
+<div class="tip" id="tip"></div>
+<script type="module">
+import { render, resolve, autoCurve, linkGeom } from '/src/render.js';
+import { upsert, remove, findLoops, validate, slug } from '/src/model.js';
+import { shapeOf, bbox, qbez } from '/src/geometry.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const stage = $('#stage');
+const S = {
+  d: null, cam: { x: 0, y: 0, k: 1 }, sel: new Set(), tool: 'select', pending: null,
+  anim: localStorage.getItem('forja.anim') !== '0', theme: localStorage.getItem('forja.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+  undo: [], redo: [], lastEdit: 0, drag: null, intro: false, hl: null,
+};
+document.documentElement.dataset.theme = S.theme;
+
+// ---------- herramientas ----------
+const TOOLS = [
+  ['select', 'Seleccionar  V', '<path d="M6 3l12 9-5.5 1 3 6.5-2.4 1-3-6.5L6 18z" fill="currentColor"/>'],
+  ['sep'],
+  ['stock', 'Nivel  S', '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>'],
+  ['flow', 'Flujo  W  (clic en origen y destino; vacío = nube)', '<path d="M2 12h20" stroke="currentColor" stroke-width="4"/><path d="M2 12h20" stroke="var(--pop)" stroke-width="1.6"/><path d="M7 7l5 5-5 5zM17 7l-5 5 5 5z" fill="var(--pop)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'],
+  ['aux', 'Auxiliar  X', '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/>'],
+  ['constant', 'Constante / parámetro  C', '<path d="M3 12h18" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="var(--pop)" stroke="currentColor" stroke-width="1.8"/>'],
+  ['exogenous', 'Exógena  E', '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/>'],
+  ['delay', 'Retardo  D', '<rect x="3" y="6" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 11h18M9 11v7M15 11v7" stroke="currentColor" stroke-width="1.4"/>'],
+  ['table', 'Tabla  B', '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 16c4 0 5-7 12-8" fill="none" stroke="currentColor" stroke-width="1.8"/>'],
+  ['variable', 'Variable causal  Q', '<text x="12" y="16.5" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Aa</text>'],
+  ['sep'],
+  ['link', 'Enlace de información  K  (clic en causa y efecto)', '<path d="M4 18C6 8 14 5 19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.5"/><path d="M21 7.5l-5 2 1-4.5z" fill="currentColor"/>'],
+  ['loop', 'Marcador de lazo R/B  O', '<path d="M17 7.5A7 7 0 1 0 19 12" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14.5 4.5l4.5 1.5-2.5 4z" fill="currentColor"/><text x="11.5" y="15.5" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">R</text>'],
+];
+const KEYS = { v: 'select', s: 'stock', w: 'flow', x: 'aux', c: 'constant', e: 'exogenous', d: 'delay', b: 'table', q: 'variable', k: 'link', o: 'loop' };
+const NAMES = { stock: 'Nivel', flow: 'Flujo', aux: 'Auxiliar', constant: 'Constante', exogenous: 'Exógena', delay: 'Retardo', table: 'Tabla', variable: 'Variable', cloud: 'Nube' };
+$('#tools').innerHTML = TOOLS.map(([id, tip, svg]) => id === 'sep' ? '<div class="sep"></div>' : `<button data-tool="${id}" data-tip="${tip}"><svg viewBox="0 0 24 24">${svg}</svg></button>`).join('');
+function setTool(t) {
+  S.tool = t; S.pending = null;
+  for (const b of document.querySelectorAll('[data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
+  stage.classList.toggle('tool', t !== 'select');
+  draw();
+}
+$('#tools').addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
+
+// ---------- tooltips instantáneos ----------
+const tip = $('#tip');
+document.addEventListener('pointerover', (e) => {
+  const el = e.target.closest('[data-tip]');
+  if (!el) { tip.classList.remove('on'); return; }
+  tip.textContent = el.dataset.tip;
+  const r = el.getBoundingClientRect();
+  tip.classList.add('on');
+  const w = tip.offsetWidth;
+  tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = (r.bottom + 8 + 30 > innerHeight ? r.top - 30 : r.bottom + 8) + 'px';
+});
+document.addEventListener('pointerdown', () => tip.classList.remove('on'));
+
+// ---------- lista ----------
+async function refreshList() {
+  const L = await (await fetch('/api/diagrams')).json();
+  const cur = S.d?.id;
+  $('#list').innerHTML = L.map((x) => `<button class="item${x.id === cur ? ' on' : ''}" data-open="${x.id}"><div class="t">${esc(x.title)}</div><div class="s">${x.type === 'causal' ? 'Causal' : 'Forrester'} · ${x.nodes} nodos · ${ago(x.updated)}</div></button>`).join('') || '<div class="foot">Aún no hay diagramas</div>';
+  return L;
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function ago(t) { const s = (Date.now() - t) / 1000; return s < 60 ? 'ahora' : s < 3600 ? `hace ${Math.round(s / 60)} min` : s < 86400 ? `hace ${Math.round(s / 3600)} h` : new Date(t).toLocaleDateString(); }
+$('#list').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openDiagram(b.dataset.open, true); });
+document.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', async () => {
+  const type = b.dataset.new;
+  const r = await (await fetch('/api/diagrams', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: type === 'causal' ? 'Nuevo diagrama causal' : 'Nuevo diagrama de Forrester', type }) })).json();
+  await openDiagram(r.id, true);
+  $('#title').select();
+}));
+
+async function openDiagram(id, push) {
+  const r = await fetch(`/api/diagrams/${encodeURIComponent(id)}`);
+  if (!r.ok) { S.d = null; draw(); return; }
+  S.d = await r.json(); S.sel.clear(); S.undo = []; S.redo = []; S.intro = true;
+  if (push) history.pushState(null, '', `/d/${id}`);
+  document.title = `${S.d.title} · Forja`;
+  $('#title').value = S.d.title;
+  fit(false); draw(); refreshList(); updateAnal();
+  setTimeout(() => { S.intro = false; }, 1500);
+}
+addEventListener('popstate', () => { const m = location.pathname.match(/^\/d\/(.+)/); if (m) openDiagram(decodeURIComponent(m[1])); });
+
+// ---------- dibujo ----------
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
+function paint() {
+  $('#empty').classList.toggle('on', !S.d);
+  if (!S.d) { stage.innerHTML = ''; return; }
+  const sel = new Set(S.sel);
+  if (S.pending?.from) sel.add(S.pending.from);
+  const { svg } = render(S.d, { theme: S.theme, animate: S.anim && !S.drag, intro: S.intro, background: false, title: false, selected: sel });
+  stage.innerHTML = svg;
+  const el = stage.firstChild;
+  const r = stage.getBoundingClientRect();
+  el.setAttribute('viewBox', `${S.cam.x} ${S.cam.y} ${r.width / S.cam.k} ${r.height / S.cam.k}`);
+  el.removeAttribute('width'); el.removeAttribute('height');
+  if (S.hl) for (const g of el.querySelectorAll('[data-id],[data-link],[data-pipe],[data-cloud],[data-loop]')) {
+    const id = g.dataset.id || g.dataset.pipe || g.dataset.loop || (g.dataset.cloud || '').split(':')[0];
+    const lk = g.dataset.link && S.d.links.find((l) => l.id === g.dataset.link);
+    const on = id ? S.hl.has(id) : lk && S.hl.has(lk.from) && S.hl.has(lk.to);
+    g.classList.toggle('dim', !on);
+  }
+  $('#zoom').textContent = Math.round(S.cam.k * 100) + '%';
+  const w = validate(S.d);
+  $('#warn').textContent = w.length ? `⚠ ${w.length}` : '✓';
+  $('#warn').dataset.tip = w.length ? w.slice(0, 6).join('\n') : 'Notación correcta';
+  renderInspector();
+}
+function extentOf() {
+  const R = resolve(S.d);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const n of R.nodes) { const b = bbox(n, R.shapes.get(n.id)); x0 = Math.min(x0, n.x + b.x0); y0 = Math.min(y0, n.y + b.y0 - 20); x1 = Math.max(x1, n.x + b.x1); y1 = Math.max(y1, n.y + b.y1); }
+  for (const c of R.clouds) { x0 = Math.min(x0, c.x - 24); x1 = Math.max(x1, c.x + 24); y0 = Math.min(y0, c.y - 16); y1 = Math.max(y1, c.y + 16); }
+  return Number.isFinite(x0) ? { x0, y0, x1, y1 } : { x0: 0, y0: 0, x1: 600, y1: 400 };
+}
+function fit(animate = true) {
+  if (!S.d) return;
+  const r = stage.getBoundingClientRect();
+  if (!S.d.nodes.length) { S.cam = { k: 1, x: -r.width / 2, y: -r.height / 2 }; return draw(); }
+  const e = extentOf();
+  const padT = 80, pad = 60;
+  const k = Math.min(1.25, Math.max(0.15, Math.min((r.width - pad * 2) / (e.x1 - e.x0 || 1), (r.height - padT - pad) / (e.y1 - e.y0 || 1))));
+  const to = { k, x: (e.x0 + e.x1) / 2 - r.width / 2 / k, y: (e.y0 + e.y1) / 2 - (r.height + padT - pad) / 2 / k };
+  if (!animate) { S.cam = to; return draw(); }
+  const from = { ...S.cam }, t0 = performance.now();
+  const step = (t) => { const p = Math.min(1, (t - t0) / 260), q = 1 - (1 - p) ** 3; S.cam = { k: from.k + (to.k - from.k) * q, x: from.x + (to.x - from.x) * q, y: from.y + (to.y - from.y) * q }; paint(); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+addEventListener('resize', draw);
+
+// ---------- edición ----------
+function snapshot() { S.undo.push(JSON.stringify(S.d)); if (S.undo.length > 200) S.undo.shift(); S.redo = []; }
+let saveT = 0;
+function commit() {
+  S.lastEdit = Date.now();
+  S.d.updated = Date.now();
+  clearTimeout(saveT);
+  saveT = setTimeout(() => fetch(`/api/diagrams/${S.d.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(S.d) }).then(() => { S.lastEdit = Date.now(); }), 180);
+  draw(); updateAnal();
+}
+function undo(redo = false) {
+  const from = redo ? S.redo : S.undo, to = redo ? S.undo : S.redo;
+  if (!from.length) return;
+  to.push(JSON.stringify(S.d)); S.d = JSON.parse(from.pop()); S.sel.clear(); commit();
+}
+$('#undo').onclick = () => undo(); $('#redo').onclick = () => undo(true);
+
+const world = (e) => { const r = stage.getBoundingClientRect(); return { x: S.cam.x + (e.clientX - r.left) / S.cam.k, y: S.cam.y + (e.clientY - r.top) / S.cam.k }; };
+const snap = (v, e) => (e.altKey ? v : Math.round(v / 5) * 5);
+const hit = (e) => {
+  const g = e.target.closest?.('[data-id],[data-cloud],[data-loop],[data-link],[data-pipe]');
+  if (!g) return null;
+  if (g.dataset.id) return { kind: 'node', id: g.dataset.id };
+  if (g.dataset.cloud) { const [flow, end] = g.dataset.cloud.split(':'); return { kind: 'cloud', flow, end }; }
+  if (g.dataset.loop) return { kind: 'loop', id: g.dataset.loop };
+  if (g.dataset.link) return { kind: 'link', id: g.dataset.link };
+  if (g.dataset.pipe) return { kind: 'node', id: g.dataset.pipe };
+};
+function nextLabel(type) { const base = NAMES[type]; let i = 1; while (S.d.nodes.some((n) => n.label === `${base} ${i}`)) i++; return `${base} ${i}`; }
+
+stage.addEventListener('pointerdown', (e) => {
+  if (!S.d) return;
+  try { stage.setPointerCapture(e.pointerId); } catch { /* sintético */ }
+  const p = world(e), h = hit(e);
+  if (e.button === 1 || e.button === 2 || (e.button === 0 && S.space)) { S.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, cam: { ...S.cam } }; stage.classList.add('pan'); return; }
+  const t = S.tool;
+  if (t !== 'select') {
+    if (['stock', 'aux', 'constant', 'exogenous', 'delay', 'table', 'variable'].includes(t)) {
+      snapshot();
+      const r = upsert(S.d, { nodes: [{ type: t, label: nextLabel(t), x: snap(p.x, e), y: snap(p.y, e) }] });
+      S.sel = new Set(r.nodes); commit(); if (!e.shiftKey) setTool('select'); focusLabel(); return;
+    }
+    if (t === 'loop') { snapshot(); const r = upsert(S.d, { loops: [{ type: 'R', x: snap(p.x, e), y: snap(p.y, e) }] }); S.sel = new Set(r.loops); commit(); if (!e.shiftKey) setTool('select'); return; }
+    if (t === 'link') {
+      if (h?.kind !== 'node') return toast('Haz clic sobre un nodo');
+      if (!S.pending) { S.pending = { from: h.id }; draw(); return toast('Ahora elige el efecto'); }
+      if (h.id === S.pending.from) return;
+      snapshot();
+      try { const r = upsert(S.d, { links: [{ from: S.pending.from, to: h.id, polarity: S.d.type === 'causal' ? '+' : undefined }] }); S.sel = new Set(r.links); } catch (err) { toast(err.message); }
+      S.pending = null; commit(); if (!e.shiftKey) setTool('select'); return;
+    }
+    if (t === 'flow') {
+      const isStock = h?.kind === 'node' && S.d.nodes.find((n) => n.id === h.id)?.type === 'stock';
+      const end = isStock ? { id: h.id, x: null } : { id: null, x: snap(p.x, e), y: snap(p.y, e) };
+      if (!S.pending) { S.pending = { flowFrom: end, from: end.id }; draw(); return toast('Ahora elige el destino (nivel o espacio vacío = nube)'); }
+      const a = S.pending.flowFrom, b = end;
+      const pa = a.id ? S.d.nodes.find((n) => n.id === a.id) : a, pb = b.id ? S.d.nodes.find((n) => n.id === b.id) : b;
+      if (!a.id && !b.id) { S.pending = null; return toast('Un flujo necesita al menos un nivel'); }
+      snapshot();
+      const horiz = Math.abs(pa.x - pb.x) >= Math.abs(pa.y - pb.y);
+      // punto de borde de cada nivel hacia el otro extremo
+      const edge = (P0, Q, isStock) => {
+        if (!isStock) return { x: P0.x, y: P0.y };
+        const sh = shapeOf(P0);
+        return horiz ? { x: P0.x + Math.sign(Q.x - P0.x) * sh.w / 2, y: P0.y } : { x: P0.x, y: P0.y + Math.sign(Q.y - P0.y) * sh.h / 2 };
+      };
+      const ea = edge(pa, pb, !!a.id), eb = edge(pb, pa, !!b.id);
+      const node = { type: 'flow', label: nextLabel('flow'), from: a.id, to: b.id, x: snap((ea.x + eb.x) / 2, e), y: snap(horiz ? (a.id ? pa.y : pb.y) : (ea.y + eb.y) / 2, e) };
+      if (!horiz) node.x = snap(a.id ? pa.x : pb.x, e);
+      // separar la válvula del nivel si quedó pegada
+      for (const [st, ed] of [[a.id && pa, ea], [b.id && pb, eb]]) if (st) {
+        const dd = horiz ? node.x - ed.x : node.y - ed.y;
+        if (Math.abs(dd) < 55) { const sg = Math.sign(horiz ? node.x - st.x : node.y - st.y) || 1; if (horiz) node.x = ed.x + sg * 55; else node.y = ed.y + sg * 55; }
+      }
+      const far = (P0) => (horiz ? { x: Math.abs(P0.x - node.x) < 60 ? node.x + Math.sign(P0.x - node.x || 1) * 60 : P0.x, y: node.y } : { x: node.x, y: Math.abs(P0.y - node.y) < 60 ? node.y + Math.sign(P0.y - node.y || 1) * 60 : P0.y });
+      if (!a.id) node.fromCloud = far(pa);
+      if (!b.id) node.toCloud = far(pb);
+      node.orient = horiz ? 'h' : 'v';
+      const r = upsert(S.d, { nodes: [node] }); S.sel = new Set(r.nodes); S.pending = null; commit(); if (!e.shiftKey) setTool('select'); focusLabel(); return;
+    }
+  }
+  // seleccionar / arrastrar
+  if (!h) { S.sel.clear(); S.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, cam: { ...S.cam }, click: true }; stage.classList.add('pan'); draw(); return; }
+  const key = h.kind === 'cloud' ? h.flow : h.id;
+  if (e.shiftKey) { S.sel.has(key) ? S.sel.delete(key) : S.sel.add(key); }
+  else if (!S.sel.has(key)) S.sel = new Set([key]);
+  const before = JSON.stringify(S.d);
+  if (h.kind === 'link') {
+    const l = S.d.links.find((x) => x.id === h.id);
+    S.drag = { kind: 'link', l, before, p0: p };
+  } else if (h.kind === 'cloud') {
+    S.drag = { kind: 'cloud', h, before, p0: p };
+  } else {
+    const items = [...S.sel].map((id) => S.d.nodes.find((n) => n.id === id) || S.d.loops.find((o) => o.id === id)).filter(Boolean);
+    const R = resolve(S.d);
+    for (const it of items) if (!Number.isFinite(it.x)) { const c = R.byId.get(it.id); if (c) { it.x = c.x; it.y = c.y; } }
+    // los nodos arrastran sus nubes
+    const clouds = [];
+    for (const it of items) if (it.type === 'flow') for (const c of R.clouds.filter((c) => c.flow === it.id)) clouds.push({ fl: it, end: c.end, x: c.x, y: c.y });
+    if (items.some((it) => it.id && S.d.loops.includes(it) && !Number.isFinite(it.x))) {}
+    for (const o of S.d.loops) if (S.sel.has(o.id) && !Number.isFinite(o.x)) { const c = loopPos(o); o.x = c.x; o.y = c.y; }
+    S.drag = { kind: 'move', items: items.map((it) => ({ it, x: it.x, y: it.y })), clouds, before, p0: p };
+  }
+  draw();
+});
+function loopPos(o) {
+  const R = resolve(S.d);
+  const ids = (o.nodes || []).filter((id) => R.byId.has(id));
+  const pts = ids.map((id) => R.byId.get(id));
+  for (let k = 0; k < ids.length; k++) { const m = R.mids.get(`${ids[k]}>${ids[(k + 1) % ids.length]}`); if (m) pts.push(m, m, m, m); }
+  return pts.length ? { x: pts.reduce((s, n) => s + n.x, 0) / pts.length, y: pts.reduce((s, n) => s + n.y, 0) / pts.length } : { x: 0, y: 0 };
+}
+stage.addEventListener('pointermove', (e) => {
+  const D = S.drag; if (!D) return;
+  if (D.kind === 'pan') { if (Math.hypot(e.clientX - D.sx, e.clientY - D.sy) > 3) D.click = false; S.cam.x = D.cam.x - (e.clientX - D.sx) / S.cam.k; S.cam.y = D.cam.y - (e.clientY - D.sy) / S.cam.k; return draw(); }
+  const p = world(e), dx = p.x - D.p0.x, dy = p.y - D.p0.y;
+  D.moved = D.moved || Math.hypot(dx, dy) * S.cam.k > 2;
+  if (!D.moved) return;
+  if (D.kind === 'move') {
+    for (const m of D.items) { m.it.x = snap(m.x + dx, e); m.it.y = snap(m.y + dy, e); delete m.it.auto; }
+    for (const c of D.clouds) c.fl[c.end === 'from' ? 'fromCloud' : 'toCloud'] = { x: snap(c.x + dx, e), y: snap(c.y + dy, e) };
+  } else if (D.kind === 'cloud') {
+    const fl = S.d.nodes.find((n) => n.id === D.h.flow);
+    fl[D.h.end === 'from' ? 'fromCloud' : 'toCloud'] = { x: snap(p.x, e), y: snap(p.y, e) }; delete fl.auto;
+  } else if (D.kind === 'link') {
+    const a = S.d.nodes.find((n) => n.id === D.l.from), b = S.d.nodes.find((n) => n.id === D.l.to);
+    const ddx = b.x - a.x, ddy = b.y - a.y, dist = Math.hypot(ddx, ddy) || 1;
+    const h = (p.x - (a.x + b.x) / 2) * (-ddy / dist) + (p.y - (a.y + b.y) / 2) * (ddx / dist);
+    D.l.curve = Math.round(Math.max(-1.5, Math.min(1.5, (2 * h) / dist)) * 100) / 100;
+  }
+  draw();
+});
+stage.addEventListener('pointerup', () => {
+  const D = S.drag; S.drag = null; stage.classList.remove('pan');
+  if (!D) return;
+  if (D.kind !== 'pan' && D.moved) { S.undo.push(D.before); S.redo = []; commit(); }
+  else draw();
+});
+stage.addEventListener('dblclick', (e) => { const h = hit(e); if (h?.kind === 'node') { S.sel = new Set([h.id]); draw(); focusLabel(); } else if (!h) fit(); });
+stage.addEventListener('contextmenu', (e) => e.preventDefault());
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (!S.d) return;
+  const p = world(e), r = stage.getBoundingClientRect();
+  if (e.ctrlKey || !e.deltaX && Math.abs(e.deltaY) >= 50 && !e.shiftKey) {
+    const k = Math.max(0.1, Math.min(4, S.cam.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))));
+    S.cam = { k, x: p.x - (e.clientX - r.left) / k, y: p.y - (e.clientY - r.top) / k };
+  } else { S.cam.x += e.deltaX / S.cam.k; S.cam.y += e.deltaY / S.cam.k; }
+  draw();
+}, { passive: false });
+
+// ---------- inspector ----------
+const insp = $('#insp');
+function selected() {
+  if (S.sel.size !== 1 || !S.d) return null;
+  const id = [...S.sel][0];
+  const n = S.d.nodes.find((x) => x.id === id); if (n) return { kind: 'node', o: n };
+  const l = S.d.links.find((x) => x.id === id); if (l) return { kind: 'link', o: l };
+  const o = S.d.loops.find((x) => x.id === id); if (o) return { kind: 'loop', o };
+  return null;
+}
+let inspKey = '';
+function renderInspector() {
+  const s = selected();
+  if (!s || S.drag) { if (!s) { insp.classList.remove('on'); inspKey = ''; } return; }
+  const key = s.kind + s.o.id + JSON.stringify(s.o) + S.d.nodes.length;
+  if (key === inspKey || insp.contains(document.activeElement) && inspKey.startsWith(s.kind + s.o.id)) return;
+  inspKey = key;
+  insp.classList.add('on');
+  const stocks = S.d.nodes.filter((n) => n.type === 'stock');
+  const opt = (v, cur) => `<option value="">☁ Nube</option>` + stocks.map((n) => `<option value="${n.id}"${n.id === cur ? ' selected' : ''}>${esc(n.label)}</option>`).join('');
+  const seg = (name, vals, cur) => `<div class="seg" data-seg="${name}">${vals.map(([v, t]) => `<button data-v="${v}" class="${(cur ?? '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  let h = '';
+  if (s.kind === 'node') {
+    const n = s.o;
+    h = `<h3>${NAMES[n.type] || n.type}</h3>
+<div class="f"><label>Nombre</label><input data-k="label" value="${esc(n.label)}"></div>
+<div class="f"><label>Tipo</label><select data-k="type">${Object.entries(NAMES).filter(([k]) => k !== 'cloud').map(([k, v]) => `<option value="${k}"${k === n.type ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+${n.type === 'flow' ? `<div class="row"><div class="f" style="flex:1"><label>Desde</label><select data-k="from">${opt('', n.from)}</select></div><div class="f" style="flex:1"><label>Hacia</label><select data-k="to">${opt('', n.to)}</select></div></div>
+<div class="f"><label>Orientación</label>${seg('orient', [['', 'Auto'], ['h', 'Horizontal'], ['v', 'Vertical']], n.orient)}</div>` : ''}
+<div class="f"><label>Unidades</label><input data-k="units" value="${esc(n.units || '')}" placeholder="p. ej. personas/año"></div>
+<div class="f"><label>Ecuación (documentación)</label><textarea data-k="equation" rows="2" placeholder="no se simula">${esc(n.equation || '')}</textarea></div>
+<div class="f"><label><input type="checkbox" data-k="shadow"${n.shadow ? ' checked' : ''} style="width:auto;vertical-align:-2px"> Variable sombra &lt;…&gt;</label></div>`;
+  } else if (s.kind === 'link') {
+    const l = s.o, a = S.d.nodes.find((n) => n.id === l.from), b = S.d.nodes.find((n) => n.id === l.to);
+    h = `<h3>Enlace</h3><div class="f" style="color:var(--muted)">${esc(a?.label)} → ${esc(b?.label)}</div>
+<div class="f"><label>Polaridad</label>${seg('polarity', [['', 'Ninguna'], ['+', '+  Positiva'], ['-', '−  Negativa']], l.polarity)}</div>
+<div class="f"><label>Curvatura · arrastra la flecha</label><input type="range" min="-1.5" max="1.5" step="0.05" data-k="curve" value="${l.curve ?? autoCurve(l, a, b, S.d, false)}"></div>
+<div class="f"><label>Trazo</label>${seg('style', [['', 'Auto'], ['dashed', 'Discontinuo'], ['solid', 'Continuo']], l.style)}</div>
+<div class="f"><label><input type="checkbox" data-k="delay"${l.delay ? ' checked' : ''} style="width:auto;vertical-align:-2px"> Marca de retardo ‖</label></div>
+<div class="f"><label>Texto</label><input data-k="label" value="${esc(l.label || '')}"></div>
+<div class="row"><button data-act="flip">Invertir</button><button data-act="straight">Recto</button></div>`;
+  } else {
+    const o = s.o;
+    h = `<h3>Lazo</h3><div class="f"><label>Tipo</label>${seg('type', [['R', 'R  Refuerzo'], ['B', 'B  Balance']], o.type)}</div>
+<div class="f"><label>Sentido</label>${seg('dir', [['cw', '↻ Horario'], ['ccw', '↺ Antihorario']], o.dir || 'cw')}</div>
+<div class="f"><label>Nombre</label><input data-k="label" value="${esc(o.label || '')}"></div>`;
+  }
+  h += `<div class="row" style="margin-top:6px"><button class="danger" data-act="del">Eliminar  ⌫</button></div>`;
+  insp.innerHTML = h;
+}
+function focusLabel() { setTimeout(() => { inspKey = ''; renderInspector(); const i = insp.querySelector('[data-k=label]'); i?.focus(); i?.select(); }, 30); }
+let typing = 0;
+insp.addEventListener('input', (e) => {
+  const s = selected(); const k = e.target.dataset.k; if (!s || !k) return;
+  if (!typing) snapshot(); clearTimeout(typing); typing = setTimeout(() => { typing = 0; }, 800);
+  let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (k === 'curve') v = Number(v);
+  if (s.kind === 'node' && (k === 'from' || k === 'to')) v = v || null;
+  if (k === 'type' && s.kind === 'node') { s.o.type = v; if (v === 'flow') { s.o.from ??= null; s.o.to ??= null; } inspKey = ''; }
+  else if (v === '' || v === false) delete s.o[k]; else s.o[k] = v;
+  if (s.kind === 'node' && k === 'label') { /* el id se mantiene estable */ }
+  commit();
+});
+insp.addEventListener('click', (e) => {
+  const s = selected(); if (!s) return;
+  const sb = e.target.closest('[data-seg] button');
+  if (sb) { snapshot(); const k = sb.parentElement.dataset.seg, v = sb.dataset.v; if (v === '') delete s.o[k]; else s.o[k] = v; inspKey = ''; commit(); return; }
+  const a = e.target.closest('[data-act]')?.dataset.act;
+  if (a === 'del') delSel();
+  if (a === 'flip') { snapshot(); [s.o.from, s.o.to] = [s.o.to, s.o.from]; inspKey = ''; commit(); }
+  if (a === 'straight') { snapshot(); s.o.curve = 0; inspKey = ''; commit(); }
+});
+function delSel() { if (!S.sel.size) return; snapshot(); remove(S.d, [...S.sel]); S.sel.clear(); commit(); }
+
+// ---------- análisis ----------
+const anal = $('#anal');
+function updateAnal() {
+  if (!anal.classList.contains('on') || !S.d) return;
+  const lab = new Map(S.d.nodes.map((n) => [n.id, n.label]));
+  const loops = findLoops(S.d, 60).sort((a, b) => a.length - b.length);
+  const w = validate(S.d);
+  anal.innerHTML = `<h3>Lazos de realimentación · ${loops.length}</h3>` + (loops.map((l, i) => `<button class="lp" data-loop-i="${i}"><span class="badge ${l.type === '?' ? 'Q' : l.type}">${l.type}</span><span>${[...l.nodes, l.nodes[0]].map((x) => esc(lab.get(x))).join(' → ')}</span></button>`).join('') || '<div class="w" style="color:var(--muted)">Sin ciclos</div>')
+    + (loops.length ? `<div class="row" style="margin:6px 4px"><button data-act="mark">Colocar marcadores R/B</button></div>` : '')
+    + (w.length ? `<h3 style="margin-top:12px">Advertencias · ${w.length}</h3>` + w.map((x) => `<div class="w">${esc(x)}</div>`).join('') : '');
+  anal._loops = loops;
+}
+$('#bAnal').onclick = () => { anal.classList.toggle('on'); $('#bAnal').classList.toggle('on', anal.classList.contains('on')); S.hl = null; updateAnal(); draw(); };
+anal.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-loop-i]'); const l = b && anal._loops[b.dataset.loopI]; S.hl = l ? new Set(l.nodes) : null; draw(); });
+anal.addEventListener('pointerleave', () => { S.hl = null; draw(); });
+anal.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act=mark]')) {
+    snapshot();
+    const have = new Set(S.d.loops.map((o) => (o.nodes || []).slice().sort().join('|')));
+    const add = anal._loops.filter((l) => l.type !== '?' && l.length <= 6 && !have.has(l.nodes.slice().sort().join('|'))).map((l) => ({ type: l.type, nodes: l.nodes }));
+    upsert(S.d, { loops: add }); commit(); toast(`${add.length} marcadores agregados`);
+  }
+});
+
+// ---------- barra ----------
+$('#bFit').onclick = () => fit();
+$('#bLayout').onclick = async () => { if (!S.d) return; snapshot(); S.lastEdit = Date.now(); const d = await (await fetch(`/api/diagrams/${S.d.id}/layout`, { method: 'POST' })).json(); S.d = d; S.intro = true; draw(); fit(); setTimeout(() => (S.intro = false), 1200); };
+$('#bAnim').onclick = () => { S.anim = !S.anim; localStorage.setItem('forja.anim', S.anim ? '1' : '0'); $('#bAnim').classList.toggle('on', S.anim); draw(); };
+$('#bAnim').classList.toggle('on', S.anim);
+$('#bTheme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; localStorage.setItem('forja.theme', S.theme); draw(); };
+$('#side').onclick = () => { $('#app').classList.toggle('collapsed'); setTimeout(draw, 0); };
+$('#zoom').onclick = () => { const r = stage.getBoundingClientRect(); const c = { x: S.cam.x + r.width / 2 / S.cam.k, y: S.cam.y + r.height / 2 / S.cam.k }; S.cam = { k: 1, x: c.x - r.width / 2, y: c.y - r.height / 2 }; draw(); };
+$('#title').addEventListener('input', (e) => { if (!S.d) return; S.d.title = e.target.value; document.title = `${S.d.title} · Forja`; commit(); clearTimeout(S.lt); S.lt = setTimeout(refreshList, 400); });
+$('#title').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+let menu;
+function closeMenu() { menu?.remove(); menu = null; }
+$('#bExport').onclick = (e) => {
+  if (menu) return closeMenu();
+  if (!S.d) return;
+  const r = e.currentTarget.getBoundingClientRect(), id = S.d.id;
+  menu = document.createElement('div'); menu.className = 'panel menu';
+  menu.style.top = r.bottom + 6 + 'px'; menu.style.right = innerWidth - r.right + 'px'; menu.style.position = 'fixed';
+  menu.innerHTML = `<button data-x="svg">SVG animado <kbd>.svg</kbd></button><button data-x="svg0">SVG estático <kbd>.svg</kbd></button><button data-x="png">PNG 2× <kbd>.png</kbd></button><button data-x="png4">PNG 4× <kbd>.png</kbd></button><button data-x="dark">PNG oscuro <kbd>.png</kbd></button><button data-x="copy">Copiar SVG <kbd>⌘C</kbd></button><button data-x="json">JSON del modelo <kbd>.json</kbd></button>`;
+  document.body.appendChild(menu);
+  menu.onclick = async (ev) => {
+    const x = ev.target.closest('[data-x]')?.dataset.x; if (!x) return;
+    const go = (u) => { const a = document.createElement('a'); a.href = u; a.download = ''; a.click(); };
+    if (x === 'svg') go(`/api/diagrams/${id}/svg?download&theme=${S.theme}`);
+    if (x === 'svg0') go(`/api/diagrams/${id}/svg?download&animate=0&theme=${S.theme}`);
+    if (x === 'png') go(`/api/diagrams/${id}/png?scale=2`);
+    if (x === 'png4') go(`/api/diagrams/${id}/png?scale=4`);
+    if (x === 'dark') go(`/api/diagrams/${id}/png?scale=2&theme=dark`);
+    if (x === 'copy') { await navigator.clipboard.writeText(render(S.d, { theme: S.theme, animate: false }).svg); toast('SVG copiado'); }
+    if (x === 'json') { const b = new Blob([JSON.stringify(S.d, null, 1)], { type: 'application/json' }); go(URL.createObjectURL(b)); }
+    closeMenu();
+  };
+};
+document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target) && !e.target.closest('#bExport')) closeMenu(); });
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1800); }
+
+// ---------- teclado ----------
+addEventListener('keydown', (e) => {
+  const typingIn = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if (e.key === ' ' && !typingIn) { S.space = true; e.preventDefault(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typingIn) { e.preventDefault(); return undo(e.shiftKey); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !typingIn) { e.preventDefault(); return undo(true); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && !typingIn && S.d) { e.preventDefault(); S.sel = new Set(S.d.nodes.map((n) => n.id)); return draw(); }
+  if (typingIn) { if (e.key === 'Escape') document.activeElement.blur(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (e.key === 'Delete' || e.key === 'Backspace') return delSel();
+  if (e.key === 'Escape') { S.sel.clear(); closeMenu(); return setTool('select'); }
+  if (KEYS[k]) return setTool(KEYS[k]);
+  if (k === 'f') return fit();
+  if (k === 'l') return $('#bLayout').click();
+  if (k === 'a') return $('#bAnal').click();
+  if (k === 't') return $('#bTheme').click();
+  if (k === 'm') return $('#bAnim').click();
+  if (k === '[') return $('#side').click();
+  if (k === '0') return $('#zoom').click();
+  if (e.key.startsWith('Arrow') && S.sel.size) {
+    e.preventDefault(); snapshot();
+    const st = e.shiftKey ? 20 : 5, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
+    for (const id of S.sel) { const n = S.d.nodes.find((x) => x.id === id) || S.d.loops.find((x) => x.id === id); if (n && Number.isFinite(n.x)) { n.x += dx; n.y += dy; delete n.auto; } }
+    commit();
+  }
+});
+addEventListener('keyup', (e) => { if (e.key === ' ') S.space = false; });
+
+// ---------- vivo (SSE) ----------
+const es = new EventSource('/api/events');
+es.onmessage = async (ev) => {
+  const m = JSON.parse(ev.data);
+  refreshList();
+  if (!S.d || m.id !== S.d.id || S.drag || Date.now() - S.lastEdit < 700) return;
+  const r = await fetch(`/api/diagrams/${m.id}`); if (!r.ok) return;
+  const d = await r.json();
+  const firstTime = S.d.nodes.length === 0;
+  S.d = d; $('#title').value = d.title;
+  for (const id of [...S.sel]) if (!d.nodes.some((n) => n.id === id) && !d.links.some((l) => l.id === id) && !d.loops.some((o) => o.id === id)) S.sel.delete(id);
+  if (firstTime) { S.intro = true; fit(false); setTimeout(() => (S.intro = false), 1200); }
+  draw(); updateAnal();
+};
+
+// ---------- inicio ----------
+fetch('/api/ping').then((r) => r.json()).then((p) => { $('#dir').textContent = p.dir.replace(/^\/home\/[^/]+/, '~'); });
+const L = await refreshList();
+const m0 = location.pathname.match(/^\/d\/(.+)/);
+if (m0) openDiagram(decodeURIComponent(m0[1])); else if (L[0]) openDiagram(L[0].id, true); else draw();
+setTool('select');
+</script>
+</body>
+</html>
