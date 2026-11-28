@@ -1,34 +1,154 @@
 {
-  "id": "poblacion", "title": "Población y residuos (Forrester)", "type": "forrester",
-  "nodes": [
-    {"id":"poblacion","type":"stock","label":"Población"},
-    {"id":"nacimientos","type":"flow","label":"Nacimientos","from":null,"to":"poblacion"},
-    {"id":"muertes","type":"flow","label":"Muertes","from":"poblacion","to":null},
-    {"id":"residuos","type":"stock","label":"Residuos acumulados"},
-    {"id":"generacion","type":"flow","label":"Generación de residuos","from":null,"to":"residuos"},
-    {"id":"disposicion","type":"flow","label":"Disposición final","from":"residuos","to":null},
-    {"id":"tasa_nat","type":"constant","label":"Tasa de natalidad"},
-    {"id":"calidad","type":"aux","label":"Calidad ambiental"},
-    {"id":"residuo_pc","type":"constant","label":"Residuo per cápita"},
-    {"id":"capacidad","type":"exogenous","label":"Capacidad de relleno"},
-    {"id":"tiempo_disp","type":"delay","label":"Tiempo de disposición"},
-    {"id":"efecto","type":"table","label":"Efecto calidad en mortalidad"}
-  ],
-  "links": [
-    {"from":"tasa_nat","to":"nacimientos","polarity":"+"},
-    {"from":"poblacion","to":"nacimientos","polarity":"+"},
-    {"from":"poblacion","to":"muertes","polarity":"+"},
-    {"from":"poblacion","to":"generacion","polarity":"+"},
-    {"from":"residuo_pc","to":"generacion","polarity":"+"},
-    {"from":"residuos","to":"calidad","polarity":"-"},
-    {"from":"calidad","to":"efecto","polarity":"+"},
-    {"from":"efecto","to":"muertes","polarity":"-"},
-    {"from":"residuos","to":"disposicion","polarity":"+"},
-    {"from":"capacidad","to":"disposicion","polarity":"+"},
-    {"from":"tiempo_disp","to":"disposicion","polarity":"-"}
-  ],
-  "loops": [
-    {"type":"R","label":"Crecimiento","nodes":["poblacion","nacimientos"]},
-    {"type":"B","label":"Mortalidad","nodes":["poblacion","muertes"]}
-  ]
+ "id": "poblacion",
+ "title": "Población y residuos (Forrester)",
+ "type": "forrester",
+ "nodes": [
+  {
+   "id": "poblacion",
+   "type": "stock",
+   "label": "Población"
+  },
+  {
+   "id": "nacimientos",
+   "type": "flow",
+   "label": "Nacimientos",
+   "from": null,
+   "to": "poblacion"
+  },
+  {
+   "id": "muertes",
+   "type": "flow",
+   "label": "Muertes",
+   "from": "poblacion",
+   "to": null
+  },
+  {
+   "id": "residuos",
+   "type": "stock",
+   "label": "Residuos acumulados"
+  },
+  {
+   "id": "generacion",
+   "type": "flow",
+   "label": "Generación de residuos",
+   "from": null,
+   "to": "residuos"
+  },
+  {
+   "id": "disposicion",
+   "type": "flow",
+   "label": "Disposición final",
+   "from": "residuos",
+   "to": null
+  },
+  {
+   "id": "tasa_nat",
+   "type": "constant",
+   "label": "Tasa de natalidad"
+  },
+  {
+   "id": "calidad",
+   "type": "aux",
+   "label": "Calidad ambiental"
+  },
+  {
+   "id": "residuo_pc",
+   "type": "constant",
+   "label": "Residuo per cápita"
+  },
+  {
+   "id": "capacidad",
+   "type": "exogenous",
+   "label": "Capacidad de relleno"
+  },
+  {
+   "id": "tiempo_disp",
+   "type": "delay",
+   "label": "Tiempo de disposición"
+  },
+  {
+   "id": "efecto",
+   "type": "table",
+   "label": "Efecto calidad en mortalidad"
+  }
+ ],
+ "links": [
+  {
+   "from": "tasa_nat",
+   "to": "nacimientos",
+   "polarity": "+"
+  },
+  {
+   "from": "poblacion",
+   "to": "nacimientos",
+   "polarity": "+"
+  },
+  {
+   "from": "poblacion",
+   "to": "muertes",
+   "polarity": "+"
+  },
+  {
+   "from": "poblacion",
+   "to": "generacion",
+   "polarity": "+"
+  },
+  {
+   "from": "residuo_pc",
+   "to": "generacion",
+   "polarity": "+"
+  },
+  {
+   "from": "residuos",
+   "to": "calidad",
+   "polarity": "-"
+  },
+  {
+   "from": "calidad",
+   "to": "efecto",
+   "polarity": "+"
+  },
+  {
+   "from": "efecto",
+   "to": "muertes",
+   "polarity": "-"
+  },
+  {
+   "from": "residuos",
+   "to": "disposicion",
+   "polarity": "+"
+  },
+  {
+   "from": "capacidad",
+   "to": "disposicion",
+   "polarity": "+"
+  },
+  {
+   "from": "tiempo_disp",
+   "to": "disposicion",
+   "polarity": "-"
+  }
+ ],
+ "loops": [
+  {
+   "type": "R",
+   "label": "Crecimiento",
+   "nodes": [
+    "poblacion",
+    "nacimientos"
+   ]
+  },
+  {
+   "type": "B",
+   "label": "Mortalidad",
+   "nodes": [
+    "poblacion",
+    "muertes"
+   ]
+  }
+ ],
+ "figure": "1",
+ "caption": "Diagrama de Forrester del sistema población–residuos.",
+ "source": "Elaboración propia.",
+ "legend": true
 }

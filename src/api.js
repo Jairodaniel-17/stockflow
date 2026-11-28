@@ -10,11 +10,11 @@ import { render } from './render.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
-export function createDiagram({ id, title, type = 'forrester', nodes = [], links = [], loops = [], replace = false, auto_loops = false }) {
+export function createDiagram({ id, title, type = 'forrester', nodes = [], links = [], loops = [], replace = false, auto_loops = false, ...meta }) {
   const key = slug(id || title || 'diagrama');
   if (store.exists(key) && !replace) throw new Error(`Ya existe "${key}". Usa replace=true o diagram_update.`);
   const d = store.create(key, title, type);
-  upsert(d, { nodes, links, loops });
+  upsert(d, { nodes, links, loops, ...meta });
   if (auto_loops) addDetectedLoops(d);
   store.save(d);
   return summary(d);
@@ -37,10 +37,10 @@ export function addDetectedLoops(d, maxLen = 6) {
   return loops.length;
 }
 
-export function updateDiagram({ id, title, type, nodes = [], links = [], loops = [], remove: rm = [], relayout = false, auto_loops = false }) {
+export function updateDiagram({ id, title, type, nodes = [], links = [], loops = [], remove: rm = [], relayout = false, auto_loops = false, ...meta }) {
   const d = store.load(id);
   if (rm.length) remove(d, rm);
-  const added = upsert(d, { nodes, links, loops, title, type });
+  const added = upsert(d, { nodes, links, loops, title, type, ...meta });
   if (auto_loops) addDetectedLoops(d);
   if (relayout) layout(d, { force: true });
   store.save(d);
@@ -78,29 +78,44 @@ export function summary(d) {
   };
 }
 
-export function svgOf(id, { theme = 'light', animate = true, title = true } = {}) {
-  return render(store.load(id), { theme, animate, title }).svg;
+/** Opciones de render: las del diagrama (style, lang) y luego las explícitas. */
+export function renderOpts(d, o = {}) {
+  const r = { style: o.style || d.style || 'academic', lang: o.lang || d.lang || 'es', theme: o.theme || 'light', animate: !!o.animate };
+  if (d.legend) r.legend = true;
+  for (const k of ['legend', 'caption', 'figure', 'source', 'title', 'padding']) if (o[k] !== undefined) r[k] = o[k];
+  return r;
+}
+export function svgOf(id, o = {}) {
+  const d = store.load(id);
+  return render(d, renderOpts(d, o)).svg;
 }
 
-export function toPng(svg, scale = 2) {
-  const r = spawnSync('rsvg-convert', ['-z', String(scale), '-f', 'png'], { input: svg, maxBuffer: 64 << 20 });
-  if (r.error || r.status !== 0) {
-    const m = spawnSync('magick', ['-density', String(96 * scale), 'svg:-', 'png:-'], { input: svg, maxBuffer: 64 << 20 });
-    if (m.error || m.status !== 0) throw new Error('Para PNG instala librsvg (rsvg-convert) o ImageMagick');
-    return m.stdout;
+/** Convierte SVG a png | pdf | eps | ps. scale aplica a PNG (1 = 96 ppp; usa dpi para fijar resolución). */
+export function convert(svg, fmt = 'png', { scale = 2, dpi } = {}) {
+  const args = ['-f', fmt];
+  if (fmt === 'png') { if (dpi) args.push('-d', String(dpi), '-p', String(dpi), '-z', String(dpi / 96)); else args.push('-z', String(scale)); }
+  const r = spawnSync('rsvg-convert', args, { input: svg, maxBuffer: 256 << 20 });
+  if (!r.error && r.status === 0) return r.stdout;
+  if (fmt === 'png') {
+    const m = spawnSync('magick', ['-density', String(dpi || 96 * scale), 'svg:-', 'png:-'], { input: svg, maxBuffer: 256 << 20 });
+    if (!m.error && m.status === 0) return m.stdout;
   }
-  return r.stdout;
+  throw new Error(`Para exportar ${fmt.toUpperCase()} instala librsvg (rsvg-convert)`);
 }
+export const toPng = (svg, scale = 2) => convert(svg, 'png', { scale });
 
-export function renderTo({ id, out, format, theme = 'light', animate, scale = 2, title = true }) {
-  const fmt = format || (out && path.extname(out).slice(1).toLowerCase()) || 'svg';
-  const anim = animate ?? fmt === 'svg';
-  const svg = svgOf(id, { theme, animate: anim && fmt === 'svg', title });
+export function renderTo({ id, out, format, scale = 2, dpi, animate, ...o }) {
+  const fmt = (format || (out && path.extname(out).slice(1).toLowerCase()) || 'svg').toLowerCase();
+  const d = store.load(id);
+  const ro = renderOpts(d, o);
+  // animación solo en SVG y, por defecto, solo en el estilo moderno
+  ro.animate = fmt === 'svg' && (animate ?? ro.style === 'modern');
+  const svg = render(d, ro).svg;
   const file = out || path.join(store.HOME, 'exports', `${slug(id)}.${fmt}`);
   fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
-  if (fmt === 'png') fs.writeFileSync(file, toPng(svg, scale));
-  else if (fmt === 'svg') fs.writeFileSync(file, `<?xml version="1.0" encoding="UTF-8"?>\n${svg}`);
-  else throw new Error(`Formato no soportado: ${fmt} (svg|png)`);
+  if (fmt === 'svg') fs.writeFileSync(file, `<?xml version="1.0" encoding="UTF-8"?>\n${svg}`);
+  else if (['png', 'pdf', 'eps', 'ps'].includes(fmt)) fs.writeFileSync(file, convert(svg, fmt, { scale, dpi }));
+  else throw new Error(`Formato no soportado: ${fmt} (svg|png|pdf|eps)`);
   return path.resolve(file);
 }
 

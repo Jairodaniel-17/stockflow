@@ -64,6 +64,7 @@ function cleanNode(raw, prev) {
     if (n.to === undefined) n.to = null;
     for (const k of ['fromCloud', 'toCloud']) if (raw[k] !== undefined) n[k] = raw[k] && num(raw[k].x) !== undefined ? { x: num(raw[k].x), y: num(raw[k].y) } : undefined;
     if (raw.orient !== undefined) n.orient = ['h', 'v'].includes(raw.orient) ? raw.orient : undefined;
+    if (raw.labelSide !== undefined) { n.labelSide = ['left', 'right'].includes(raw.labelSide) ? raw.labelSide : undefined; delete n.autoLabel; }
   }
   for (const k of Object.keys(n)) if (n[k] === undefined) delete n[k];
   return n;
@@ -99,7 +100,19 @@ function cleanLoop(raw, prev) {
 }
 
 /** Inserta o actualiza nodos, enlaces y lazos (por id). Los nodos pueden referenciarse por id o por etiqueta. */
-export function upsert(d, { nodes = [], links = [], loops = [], title, type } = {}) {
+export const META_KEYS = ['caption', 'figure', 'source', 'lang', 'style', 'legend'];
+export function setMeta(d, raw = {}) {
+  for (const k of META_KEYS) if (raw[k] !== undefined) {
+    if (raw[k] === null || raw[k] === '') delete d[k];
+    else if (k === 'lang') d.lang = raw.lang === 'en' ? 'en' : 'es';
+    else if (k === 'legend') d.legend = raw.legend === true || raw.legend === 'true' || raw.legend === '1';
+    else if (k === 'style') d.style = raw.style === 'modern' ? 'modern' : 'academic';
+    else d[k] = String(raw[k]);
+  }
+}
+
+export function upsert(d, { nodes = [], links = [], loops = [], title, type, ...meta } = {}) {
+  setMeta(d, meta);
   if (title !== undefined) d.title = String(title);
   if (type !== undefined) d.type = type === 'causal' ? 'causal' : 'forrester';
   const ids = new Set(d.nodes.map((n) => n.id));
@@ -144,9 +157,11 @@ export function upsert(d, { nodes = [], links = [], loops = [], title, type } = 
   const loopIds = new Set(d.loops.map((l) => l.id));
   for (const raw of loops) {
     if (!raw || typeof raw !== 'object') continue;
-    const prev = raw.id !== undefined ? d.loops.find((l) => l.id === String(raw.id)) : undefined;
     const r = { ...raw };
     if (Array.isArray(r.nodes)) r.nodes = r.nodes.map(resolve);
+    const key = (ns) => (ns || []).slice().sort().join('|');
+    const prev = raw.id !== undefined ? d.loops.find((l) => l.id === String(raw.id))
+      : r.nodes?.length ? d.loops.find((l) => l.nodes && key(l.nodes) === key(r.nodes)) : undefined;
     if (prev) { Object.assign(prev, cleanLoop(r, prev)); continue; }
     const o = cleanLoop(r);
     o.id = uniqueId(raw.id !== undefined ? String(raw.id) : `${o.type}${d.loops.filter((x) => x.type === o.type).length + 1}`, loopIds);

@@ -42,6 +42,15 @@ const LOOP_SCHEMA = {
   },
 };
 
+const META = {
+  caption: { type: 'string', description: 'Pie de figura para publicaciones (se dibuja debajo: "Figura N. …")' },
+  figure: { type: 'string', description: 'Número de figura, p. ej. "3"' },
+  source: { type: 'string', description: 'Línea de fuente, p. ej. "Elaboración propia a partir de Sterman (2000)"' },
+  lang: { type: 'string', enum: ['es', 'en'], description: 'Idioma de leyenda y pie (Figura/Figure)' },
+  legend: { type: 'boolean', description: 'Mostrar leyenda de símbolos por defecto' },
+  style: { type: 'string', enum: ['academic', 'modern'], description: 'academic (por defecto): monocromo serif apto para revistas; modern: color y animación' },
+};
+
 const TOOLS = [
   {
     name: 'diagram_create',
@@ -51,6 +60,7 @@ const TOOLS = [
       properties: {
         id: { type: 'string' }, title: { type: 'string' },
         type: { type: 'string', enum: ['forrester', 'causal'] },
+        ...META,
         nodes: { type: 'array', items: NODE_SCHEMA }, links: { type: 'array', items: LINK_SCHEMA }, loops: { type: 'array', items: LOOP_SCHEMA },
         auto_loops: { type: 'boolean', description: 'Detecta ciclos y agrega marcadores R/B automáticamente' },
         replace: { type: 'boolean', description: 'Sobrescribe si ya existe' },
@@ -65,6 +75,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         id: { type: 'string' }, title: { type: 'string' }, type: { type: 'string', enum: ['forrester', 'causal'] },
+        ...META,
         nodes: { type: 'array', items: NODE_SCHEMA }, links: { type: 'array', items: { ...LINK_SCHEMA, required: [] } }, loops: { type: 'array', items: LOOP_SCHEMA },
         remove: { type: 'array', items: { type: 'string' }, description: 'ids de nodos, enlaces o lazos a eliminar' },
         relayout: { type: 'boolean', description: 'Recalcula todo el layout' },
@@ -84,12 +95,14 @@ const TOOLS = [
   },
   {
     name: 'diagram_render',
-    description: 'Exporta a SVG (animado por defecto) o PNG. Con preview=true devuelve además la imagen PNG para que puedas verla y corregir el diseño.',
+    description: 'Exporta a SVG, PDF o EPS (vectoriales, para LaTeX/Word/revistas) o PNG (usa dpi=300 o 600 para imprenta). Estilo académico por defecto. Con preview=true devuelve además un PNG para que veas el resultado y corrijas el diseño.',
     inputSchema: {
       type: 'object',
       properties: {
-        id: { type: 'string' }, format: { type: 'string', enum: ['svg', 'png'] }, out: { type: 'string', description: 'Ruta de salida (opcional)' },
-        theme: { type: 'string', enum: ['light', 'dark', 'auto'] }, animate: { type: 'boolean' }, preview: { type: 'boolean' }, scale: { type: 'number' },
+        id: { type: 'string' }, format: { type: 'string', enum: ['svg', 'pdf', 'eps', 'png'] }, out: { type: 'string', description: 'Ruta de salida (opcional)' },
+        style: { type: 'string', enum: ['academic', 'modern'] }, legend: { type: 'boolean', description: 'Agrega leyenda de símbolos' },
+        lang: { type: 'string', enum: ['es', 'en'] }, caption: { type: ['string', 'boolean'], description: 'Texto del pie o false para omitirlo' },
+        theme: { type: 'string', enum: ['light', 'dark', 'auto'] }, animate: { type: 'boolean' }, preview: { type: 'boolean' }, scale: { type: 'number' }, dpi: { type: 'number' },
       },
       required: ['id'],
     },
@@ -116,7 +129,7 @@ async function call(name, a = {}) {
       const file = api.renderTo(a);
       const res = text({ file });
       if (a.preview) {
-        const png = api.toPng(api.svgOf(a.id, { theme: a.theme === 'dark' ? 'dark' : 'light', animate: false }), Math.min(a.scale || 1.25, 2));
+        const png = api.convert(api.svgOf(a.id, { ...a, theme: a.theme === 'dark' ? 'dark' : 'light', animate: false }), 'png', { scale: Math.min(a.scale || 1.25, 2) });
         res.content.push({ type: 'image', data: png.toString('base64'), mimeType: 'image/png' });
       }
       return res;
@@ -151,7 +164,7 @@ export function startMcp() {
           protocolVersion: params?.protocolVersion || '2025-06-18',
           capabilities: { tools: {} },
           serverInfo: { name: 'forja', version: '0.1.0' },
-          instructions: 'Forja crea diagramas de Forrester (niveles, flujos, auxiliares…) y causales con salida SVG de alta calidad. Flujo típico: diagram_create con todos los nodos y enlaces (sin coordenadas) → diagram_analyze → diagram_render preview=true para ver el resultado → ajustes con diagram_update (x/y, curve) → diagram_open para el visor en vivo.',
+          instructions: 'Forja crea diagramas de Forrester (niveles, flujos, auxiliares…) y causales con calidad de publicación: estilo académico (monocromo, serif) por defecto, leyenda de símbolos, pie "Figura N." y fuente, exportación vectorial PDF/EPS/SVG y PNG a 300-600 ppp. Flujo típico: diagram_create con todos los nodos y enlaces (sin coordenadas; agrega caption/figure/source si es para un documento) → diagram_analyze → diagram_render preview=true para ver el resultado → ajustes con diagram_update (x/y de nodos, curve de enlaces) → diagram_render format=pdf (o eps/png dpi=300) → diagram_open para el visor en vivo.',
         };
       } else if (method === 'tools/list') result = { tools: TOOLS };
       else if (method === 'tools/call') {

@@ -34,7 +34,7 @@ export function shapeOf(n, diagramType) {
       return { kind: 'rect', w, h, r: 7, lines, label: { x: 0, y: 0, w: tw, h: th, inside: true } };
     }
     case 'flow':
-      if ((n._orient || n.orient) === 'v') return { kind: 'circle', rad: 13, lines, label: { x: 19 + tw / 2, y: 0, w: tw, h: th } };
+      if ((n._orient || n.orient) === 'v') return { kind: 'circle', rad: 13, lines, label: { x: (n.labelSide === 'left' ? -1 : 1) * (19 + tw / 2), y: 0, w: tw, h: th } };
       return { kind: 'circle', rad: 13, lines, label: { x: 0, y: 22 + th / 2, w: tw, h: th } };
     case 'aux':
       return { kind: 'circle', rad: 15, lines, label: { x: 0, y: 24 + th / 2, w: tw, h: th } };
@@ -59,7 +59,7 @@ export function shapeOf(n, diagramType) {
 /** Caja envolvente total (forma + etiqueta) relativa al centro. */
 export function bbox(n, s = shapeOf(n)) {
   let x0, y0, x1, y1;
-  if (s.kind === 'circle') { x0 = -(s.hw || s.rad); x1 = s.hw || s.rad; y0 = -s.rad; y1 = s.rad; }
+  if (s.kind === 'circle') { x0 = -(s.hw || s.rad); x1 = s.hw || s.rad; y0 = n.type === 'flow' ? -22 : -s.rad; y1 = s.rad; }
   else { x0 = -s.w / 2; x1 = s.w / 2; y0 = -s.h / 2; y1 = s.h / 2; }
   const L = s.label;
   if (L && !L.inside && L.w) {

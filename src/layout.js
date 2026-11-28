@@ -1,5 +1,6 @@
 // Layout automático determinista: cadenas de niveles/flujos en filas + relajación por fuerzas para el resto.
 import { shapeOf, bbox } from './geometry.js';
+import { findLoops } from './model.js';
 
 const GAP_X = 290, ROW_GAP = 250;
 
@@ -94,8 +95,10 @@ export function layout(d, { force = false } = {}) {
   }
   let orphanX = 0;
   const sorted = [...flows].sort((a, b) => (b.from && b.to ? 1 : 0) - (a.from && a.to ? 1 : 0));
+  const sideFlows = new Map(); // "stock|dx,dy" -> [flujos]
   for (const f of sorted) {
     if (fixed.has(f.id)) continue;
+    if (f.autoLabel) { delete f.labelSide; delete f.autoLabel; }
     const A = f.from && pos.get(f.from), B = f.to && pos.get(f.to);
     let p;
     if (A && B) {
@@ -106,17 +109,32 @@ export function layout(d, { force = false } = {}) {
       const dirs = A ? [[1, 0], [0, 1], [0, -1], [-1, 0]] : [[-1, 0], [0, -1], [0, 1], [1, 0]];
       const used = occ.get(sid) || new Set();
       let pick = dirs.find(([dx, dy]) => !used.has(`${dx},${dy}`));
-      let diag = false;
-      if (!pick) { // lados llenos: diagonal
-        const k = (used.size + (A ? 0 : 1)) % 4;
-        pick = [[1, 1], [-1, 1], [1, -1], [-1, -1]][k]; diag = true;
-        used.add(`${pick[0]},${pick[1]}`);
-      } else mark(sid, pick[0], pick[1]);
+      if (pick) mark(sid, pick[0], pick[1]);
+      else {
+        // lados llenos: segunda tubería paralela arriba/abajo (si ese lado no lo usa un flujo entre niveles)
+        const cand = [[0, A ? 1 : -1], [0, A ? -1 : 1]].find(([dx, dy]) => (sideFlows.get(`${sid}|${dx},${dy}`) || []).length === 1);
+        pick = cand || [[1, 1], [-1, 1], [1, -1], [-1, -1]][(used.size + (A ? 0 : 1)) % 4];
+      }
       const [dx, dy] = pick;
-      p = diag ? { x: S.x + dx * 170, y: S.y + dy * 130 } : { x: S.x + dx * 150, y: S.y + dy * 120 };
-      if (!f.orient || f.autoOrient) { f.orient = dx && !diag ? 'h' : dx ? 'h' : 'v'; f.autoOrient = true; }
+      const diag = dx && dy;
+      p = diag ? { x: S.x + dx * 170, y: S.y + dy * 140 } : { x: S.x + dx * 150, y: S.y + dy * 120 };
+      if (!diag) { const k = `${sid}|${dx},${dy}`; if (!sideFlows.has(k)) sideFlows.set(k, []); sideFlows.get(k).push(f); }
+      if (!f.orient || f.autoOrient) { f.orient = dx ? 'h' : 'v'; f.autoOrient = true; }
     } else { p = { x: orphanX, y: yCursor }; orphanX += 260; }
     pos.set(f.id, p);
+  }
+  // dos flujos en el mismo lado vertical: tuberías paralelas con etiquetas hacia afuera
+  for (const [k, fs] of sideFlows) {
+    if (fs.length < 2) continue;
+    const [sid, dir] = k.split('|');
+    const [dx] = dir.split(',').map(Number);
+    if (dx) continue;
+    const st = byId.get(sid), w = shapeOf(st).w;
+    fs.slice(0, 2).forEach((f, i) => {
+      const p = pos.get(f.id);
+      p.x = pos.get(sid).x + (i ? 1 : -1) * Math.max(26, w / 4);
+      f.labelSide = i ? 'right' : 'left'; f.autoLabel = true;
+    });
   }
   // orientación de los flujos entre niveles (para medir bien sus etiquetas)
   for (const f of flows) {
@@ -142,8 +160,29 @@ export function layout(d, { force = false } = {}) {
   const isCausal = d.type === 'causal' || (!stocks.length && !flows.length);
   if (rest.length) {
     if (isCausal && pos.size === 0) {
-      // Orden circular por grado.
-      const R = Math.max(160, rest.length * 46);
+      // Orden circular siguiendo los ciclos: los nodos vecinos en un lazo quedan contiguos.
+      const order = [];
+      const loopsF = findLoops(d, 80).sort((a, b) => b.length - a.length);
+      for (const l of loopsF) {
+        const fresh = l.nodes.filter((id) => !order.includes(id));
+        if (!fresh.length) continue;
+        // insertar junto al primer nodo ya colocado del ciclo
+        const anchorIdx = l.nodes.findIndex((id) => order.includes(id));
+        if (anchorIdx < 0) order.push(...l.nodes);
+        else {
+          const rot = [...l.nodes.slice(anchorIdx), ...l.nodes.slice(0, anchorIdx)];
+          const at = order.indexOf(rot[0]);
+          order.splice(at + 1, 0, ...rot.slice(1).filter((id) => !order.includes(id)));
+        }
+      }
+      for (const n of rest) if (!order.includes(n.id)) {
+        const nb = links.find((l) => l.from === n.id || l.to === n.id);
+        const o = nb && (nb.from === n.id ? nb.to : nb.from);
+        const at = o ? order.indexOf(o) : -1;
+        if (at >= 0) order.splice(at + 1, 0, n.id); else order.push(n.id);
+      }
+      rest.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      const R = Math.max(160, rest.length * 52);
       rest.forEach((n, i) => { const a = (i / rest.length) * Math.PI * 2 - Math.PI / 2; pos.set(n.id, { x: Math.cos(a) * R, y: Math.sin(a) * R * 0.75 }); });
     } else {
       const placed = [...pos.values()];
@@ -243,8 +282,8 @@ export function layout(d, { force = false } = {}) {
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
       const A = items[i], B = items[j];
       if (!A.m && !B.m) continue;
-      const ox = Math.min(A.p.x + A.b.x1, B.p.x + B.b.x1) - Math.max(A.p.x + A.b.x0, B.p.x + B.b.x0) + 10;
-      const oy = Math.min(A.p.y + A.b.y1, B.p.y + B.b.y1) - Math.max(A.p.y + A.b.y0, B.p.y + B.b.y0) + 8;
+      const ox = Math.min(A.p.x + A.b.x1, B.p.x + B.b.x1) - Math.max(A.p.x + A.b.x0, B.p.x + B.b.x0) + 16;
+      const oy = Math.min(A.p.y + A.b.y1, B.p.y + B.b.y1) - Math.max(A.p.y + A.b.y0, B.p.y + B.b.y0) + 12;
       if (ox <= 0 || oy <= 0) continue;
       moved = true;
       const share = A.m && B.m ? 0.5 : 1;
@@ -254,6 +293,22 @@ export function layout(d, { force = false } = {}) {
       else { const sg = Math.sign(bcy - acy) || 1; if (A.m) A.p.y -= sg * oy * share; if (B.m) B.p.y += sg * oy * share; }
     }
     if (!moved) break;
+  }
+  // los que sigan solapados buscan el hueco libre más cercano (espiral)
+  const overlapsAt = (A, px, py) => items.some((B) => B !== A && Math.min(px + A.b.x1, B.p.x + B.b.x1) - Math.max(px + A.b.x0, B.p.x + B.b.x0) + 14 > 0 && Math.min(py + A.b.y1, B.p.y + B.b.y1) - Math.max(py + A.b.y0, B.p.y + B.b.y0) + 10 > 0);
+  const pipeSegs = [];
+  for (const fl of flows) { const pf = pos.get(fl.id); for (const k of ['from', 'to']) if (fl[k] && pos.get(fl[k])) pipeSegs.push([pos.get(fl[k]), pf]); }
+  const onPipe = (A, px, py) => pipeSegs.some(([a, b]) => {
+    const x0 = Math.min(a.x, b.x) - 4, x1 = Math.max(a.x, b.x) + 4, y0 = Math.min(a.y, b.y) - 4, y1 = Math.max(a.y, b.y) + 4;
+    return px + A.b.x1 > x0 && px + A.b.x0 < x1 && py + A.b.y1 > y0 && py + A.b.y0 < y1;
+  });
+  for (const A of items) {
+    if (!A.m || !overlapsAt(A, A.p.x, A.p.y)) continue;
+    let done = false;
+    for (let r = 16; r <= 480 && !done; r += 16) for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2, px = A.p.x + Math.cos(a) * r, py = A.p.y + Math.sin(a) * r;
+      if (!overlapsAt(A, px, py) && !onPipe(A, px, py)) { A.p.x = px; A.p.y = py; done = true; break; }
+    }
   }
   for (const n of nodes) { const p = pos.get(n.id); n.x = Math.round(p.x); n.y = Math.round(p.y); }
   // Normalizar al origen si todo era nuevo

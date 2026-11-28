@@ -37,6 +37,7 @@ main{position:relative;overflow:hidden;background:var(--canvas)}
 #stage svg [data-link]{cursor:pointer}
 #stage svg .hl{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 70%,transparent))}
 #stage svg .dim{opacity:.18;transition:opacity .15s}
+#stage svg .sheet{filter:drop-shadow(0 1px 2px rgba(0,0,0,.12)) drop-shadow(0 6px 24px rgba(0,0,0,.14))}
 .bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .bar>*{pointer-events:auto}
 .panel{background:var(--pop);box-shadow:var(--pop-shadow);border-radius:9px}
@@ -63,12 +64,15 @@ main{position:relative;overflow:hidden;background:var(--canvas)}
 .f input:focus,.f select:focus,.f textarea:focus{background:var(--active)}
 .seg{display:flex;background:var(--hover);border-radius:6px;padding:2px}
 .seg button{flex:1;padding:6px 0;font-weight:600}
-.seg button.on{background:var(--pop);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
 .row{display:flex;gap:6px}
 .danger{color:var(--danger)}
 #status{position:absolute;left:12px;bottom:12px;display:flex;gap:2px;padding:4px;align-items:center}
 #status button{font-variant-numeric:tabular-nums;color:var(--muted)}
 #warn{color:var(--warn)}
+#fig{position:absolute;top:64px;right:12px;width:300px;padding:14px;display:none;z-index:5}
+#fig.on{display:block}
+#fig h3{margin:0 0 10px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 #anal{position:absolute;left:12px;bottom:58px;width:360px;max-height:50%;overflow:auto;padding:12px;display:none}
 #anal.on{display:block}
 #anal h3{margin:4px 4px 8px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -101,6 +105,7 @@ main{position:relative;overflow:hidden;background:var(--canvas)}
       <div class="panel tools" id="tools"></div>
       <div class="spacer"></div>
       <div class="panel tools">
+        <button id="bFig" data-tip="Figura: estilo, leyenda, pie y fuente  G"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="13" rx="1"/><path d="M7 19.5h10M9 21.5h6" /><path d="M8 12l3-3 2 2 3-4" /></svg></button>
         <button id="bAnal" data-tip="Lazos y advertencias  A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="33 11"/><path d="M17.5 5.5l1.2 4.2-4.2-.6z" fill="currentColor"/></svg></button>
         <button id="bLayout" data-tip="Ordenar automáticamente  L"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><rect x="8.5" y="14" width="7" height="6" rx="1.5"/></svg></button>
         <button id="bFit" data-tip="Encajar en pantalla  F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -111,13 +116,14 @@ main{position:relative;overflow:hidden;background:var(--canvas)}
     </div>
     <div class="panel" id="insp"></div>
     <div class="panel" id="anal"></div>
+    <div class="panel" id="fig"></div>
     <div class="panel" id="status"><button id="zoom" data-tip="100 %  0">100%</button><button id="warn" data-tip="Advertencias de notación"></button><button id="undo" data-tip="Deshacer  Ctrl+Z">↶</button><button id="redo" data-tip="Rehacer  Ctrl+Shift+Z">↷</button></div>
     <div class="panel" id="toast"></div>
   </main>
 </div>
 <div class="tip" id="tip"></div>
 <script type="module">
-import { render, resolve, autoCurve, linkGeom } from '/src/render.js';
+import { render, resolve, autoCurve, linkGeom, loopPositions } from '/src/render.js';
 import { upsert, remove, findLoops, validate, slug } from '/src/model.js';
 import { shapeOf, bbox, qbez } from '/src/geometry.js';
 
@@ -195,7 +201,7 @@ async function openDiagram(id, push) {
   if (push) history.pushState(null, '', `/d/${id}`);
   document.title = `${S.d.title} · Forja`;
   $('#title').value = S.d.title;
-  fit(false); draw(); refreshList(); updateAnal();
+  fit(false); draw(); refreshList(); updateAnal(); if (fig.classList.contains("on")) renderFig();
   setTimeout(() => { S.intro = false; }, 1500);
 }
 addEventListener('popstate', () => { const m = location.pathname.match(/^\/d\/(.+)/); if (m) openDiagram(decodeURIComponent(m[1])); });
@@ -208,9 +214,16 @@ function paint() {
   if (!S.d) { stage.innerHTML = ''; return; }
   const sel = new Set(S.sel);
   if (S.pending?.from) sel.add(S.pending.from);
-  const { svg } = render(S.d, { theme: S.theme, animate: S.anim && !S.drag, intro: S.intro, background: false, title: false, selected: sel });
+  const paper = (S.d.style || 'academic') === 'academic';
+  const { svg, viewBox: vb } = render(S.d, { ...figOpts(), theme: paper ? 'light' : S.theme, animate: S.anim && !S.drag && !paper, intro: S.intro, background: false, title: false, selected: sel });
   stage.innerHTML = svg;
   const el = stage.firstChild;
+  if (paper) { // hoja de papel: vista previa fiel a la exportación
+    const r0 = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r0.setAttribute('x', vb[0]); r0.setAttribute('y', vb[1]); r0.setAttribute('width', vb[2]); r0.setAttribute('height', vb[3]);
+    r0.setAttribute('class', 'sheet'); r0.setAttribute('fill', '#fff');
+    el.insertBefore(r0, el.querySelector('style').nextSibling);
+  }
   const r = stage.getBoundingClientRect();
   el.setAttribute('viewBox', `${S.cam.x} ${S.cam.y} ${r.width / S.cam.k} ${r.height / S.cam.k}`);
   el.removeAttribute('width'); el.removeAttribute('height');
@@ -226,7 +239,12 @@ function paint() {
   $('#warn').dataset.tip = w.length ? w.slice(0, 6).join('\n') : 'Notación correcta';
   renderInspector();
 }
+function figOpts() { return { style: S.d.style || 'academic', lang: S.d.lang || 'es', legend: !!S.d.legend }; }
 function extentOf() {
+  const vb = render(S.d, { ...figOpts(), animate: false, title: false }).viewBox;
+  return { x0: vb[0], y0: vb[1], x1: vb[0] + vb[2], y1: vb[1] + vb[3] };
+}
+function extentOfOld() {
   const R = resolve(S.d);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const n of R.nodes) { const b = bbox(n, R.shapes.get(n.id)); x0 = Math.min(x0, n.x + b.x0); y0 = Math.min(y0, n.y + b.y0 - 20); x1 = Math.max(x1, n.x + b.x1); y1 = Math.max(y1, n.y + b.y1); }
@@ -238,7 +256,7 @@ function fit(animate = true) {
   const r = stage.getBoundingClientRect();
   if (!S.d.nodes.length) { S.cam = { k: 1, x: -r.width / 2, y: -r.height / 2 }; return draw(); }
   const e = extentOf();
-  const padT = 80, pad = 60;
+  const padT = 76, pad = 28;
   const k = Math.min(1.25, Math.max(0.15, Math.min((r.width - pad * 2) / (e.x1 - e.x0 || 1), (r.height - padT - pad) / (e.y1 - e.y0 || 1))));
   const to = { k, x: (e.x0 + e.x1) / 2 - r.width / 2 / k, y: (e.y0 + e.y1) / 2 - (r.height + padT - pad) / 2 / k };
   if (!animate) { S.cam = to; return draw(); }
@@ -348,7 +366,7 @@ stage.addEventListener('pointerdown', (e) => {
     const clouds = [];
     for (const it of items) if (it.type === 'flow') for (const c of R.clouds.filter((c) => c.flow === it.id)) clouds.push({ fl: it, end: c.end, x: c.x, y: c.y });
     if (items.some((it) => it.id && S.d.loops.includes(it) && !Number.isFinite(it.x))) {}
-    for (const o of S.d.loops) if (S.sel.has(o.id) && !Number.isFinite(o.x)) { const c = loopPos(o); o.x = c.x; o.y = c.y; }
+    for (const o of S.d.loops) if (S.sel.has(o.id) && !Number.isFinite(o.x)) { const c = loopPositions(S.d, resolve(S.d)).get(o.id); o.x = c.x; o.y = c.y; }
     S.drag = { kind: 'move', items: items.map((it) => ({ it, x: it.x, y: it.y })), clouds, before, p0: p };
   }
   draw();
@@ -416,7 +434,7 @@ function renderInspector() {
   const key = s.kind + s.o.id + JSON.stringify(s.o) + S.d.nodes.length;
   if (key === inspKey || insp.contains(document.activeElement) && inspKey.startsWith(s.kind + s.o.id)) return;
   inspKey = key;
-  insp.classList.add('on');
+  insp.classList.add('on'); fig.classList.remove('on'); $('#bFig').classList.remove('on');
   const stocks = S.d.nodes.filter((n) => n.type === 'stock');
   const opt = (v, cur) => `<option value="">☁ Nube</option>` + stocks.map((n) => `<option value="${n.id}"${n.id === cur ? ' selected' : ''}>${esc(n.label)}</option>`).join('');
   const seg = (name, vals, cur) => `<div class="seg" data-seg="${name}">${vals.map(([v, t]) => `<button data-v="${v}" class="${(cur ?? '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
@@ -497,6 +515,33 @@ anal.addEventListener('click', (e) => {
   }
 });
 
+// ---------- figura (publicación) ----------
+const fig = $('#fig');
+function renderFig() {
+  if (!S.d) return;
+  const d = S.d, st = d.style || 'academic', lg = d.lang || 'es';
+  const seg = (name, vals, cur) => `<div class="seg" data-fseg="${name}">${vals.map(([v, t]) => `<button data-v="${v}" class="${cur === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  fig.innerHTML = `<h3>Figura</h3>
+<div class="f"><label>Estilo</label>${seg('style', [['academic', 'Académico'], ['modern', 'Moderno']], st)}</div>
+<div class="f"><label>Idioma de leyenda y pie</label>${seg('lang', [['es', 'Español'], ['en', 'English']], lg)}</div>
+<div class="f"><label><input type="checkbox" data-fk="legend"${d.legend ? ' checked' : ''} style="width:auto;vertical-align:-2px"> Leyenda de símbolos</label></div>
+<div class="row"><div class="f" style="width:70px"><label>N.º</label><input data-fk="figure" value="${esc(d.figure || '')}" placeholder="1"></div><div class="f" style="flex:1"><label>Pie de figura</label><input data-fk="caption" value="${esc(d.caption || '')}" placeholder="Diagrama de Forrester de…"></div></div>
+<div class="f"><label>Fuente</label><input data-fk="source" value="${esc(d.source || '')}" placeholder="Elaboración propia"></div>
+<div class="f" style="color:var(--muted);font-size:11.5px">El estilo académico es monocromo y serif, listo para revistas. Exporta en PDF/EPS (vectorial) o PNG a 300–600 ppp.</div>`;
+}
+$('#bFig').onclick = () => { fig.classList.toggle('on'); $('#bFig').classList.toggle('on', fig.classList.contains('on')); if (fig.classList.contains('on')) { insp.classList.remove('on'); renderFig(); } };
+fig.addEventListener('input', (e) => {
+  const k = e.target.dataset.fk; if (!k || !S.d) return;
+  if (!typing) snapshot(); clearTimeout(typing); typing = setTimeout(() => { typing = 0; }, 800);
+  const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (v === '' || v === false) delete S.d[k]; else S.d[k] = v;
+  commit();
+});
+fig.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fseg] button'); if (!b || !S.d) return;
+  snapshot(); S.d[b.parentElement.dataset.fseg] = b.dataset.v; commit(); renderFig();
+});
+
 // ---------- barra ----------
 $('#bFit').onclick = () => fit();
 $('#bLayout').onclick = async () => { if (!S.d) return; snapshot(); S.lastEdit = Date.now(); const d = await (await fetch(`/api/diagrams/${S.d.id}/layout`, { method: 'POST' })).json(); S.d = d; S.intro = true; draw(); fit(); setTimeout(() => (S.intro = false), 1200); };
@@ -515,17 +560,19 @@ $('#bExport').onclick = (e) => {
   const r = e.currentTarget.getBoundingClientRect(), id = S.d.id;
   menu = document.createElement('div'); menu.className = 'panel menu';
   menu.style.top = r.bottom + 6 + 'px'; menu.style.right = innerWidth - r.right + 'px'; menu.style.position = 'fixed';
-  menu.innerHTML = `<button data-x="svg">SVG animado <kbd>.svg</kbd></button><button data-x="svg0">SVG estático <kbd>.svg</kbd></button><button data-x="png">PNG 2× <kbd>.png</kbd></button><button data-x="png4">PNG 4× <kbd>.png</kbd></button><button data-x="dark">PNG oscuro <kbd>.png</kbd></button><button data-x="copy">Copiar SVG <kbd>⌘C</kbd></button><button data-x="json">JSON del modelo <kbd>.json</kbd></button>`;
+  menu.innerHTML = `<button data-x="pdf">PDF vectorial <kbd>revistas · LaTeX</kbd></button><button data-x="eps">EPS vectorial <kbd>.eps</kbd></button><button data-x="svg0">SVG <kbd>Word · Inkscape</kbd></button><button data-x="png300">PNG 300 ppp <kbd>.png</kbd></button><button data-x="png600">PNG 600 ppp <kbd>.png</kbd></button><button data-x="svg">SVG animado <kbd>web</kbd></button><button data-x="copy">Copiar SVG</button><button data-x="json">Modelo JSON</button>`;
   document.body.appendChild(menu);
   menu.onclick = async (ev) => {
     const x = ev.target.closest('[data-x]')?.dataset.x; if (!x) return;
     const go = (u) => { const a = document.createElement('a'); a.href = u; a.download = ''; a.click(); };
-    if (x === 'svg') go(`/api/diagrams/${id}/svg?download&theme=${S.theme}`);
-    if (x === 'svg0') go(`/api/diagrams/${id}/svg?download&animate=0&theme=${S.theme}`);
-    if (x === 'png') go(`/api/diagrams/${id}/png?scale=2`);
-    if (x === 'png4') go(`/api/diagrams/${id}/png?scale=4`);
-    if (x === 'dark') go(`/api/diagrams/${id}/png?scale=2&theme=dark`);
-    if (x === 'copy') { await navigator.clipboard.writeText(render(S.d, { theme: S.theme, animate: false }).svg); toast('SVG copiado'); }
+    const base = `/api/diagrams/${id}`;
+    if (x === 'pdf') go(`${base}/pdf?download`);
+    if (x === 'eps') go(`${base}/eps?download`);
+    if (x === 'svg0') go(`${base}/svg?download`);
+    if (x === 'png300') go(`${base}/png?download&dpi=300`);
+    if (x === 'png600') go(`${base}/png?download&dpi=600`);
+    if (x === 'svg') go(`${base}/svg?download&animate=1&theme=${S.theme}`);
+    if (x === 'copy') { await navigator.clipboard.writeText(render(S.d, { ...figOpts(), animate: false }).svg); toast('SVG copiado'); }
     if (x === 'json') { const b = new Blob([JSON.stringify(S.d, null, 1)], { type: 'application/json' }); go(URL.createObjectURL(b)); }
     closeMenu();
   };
@@ -549,6 +596,7 @@ addEventListener('keydown', (e) => {
   if (k === 'f') return fit();
   if (k === 'l') return $('#bLayout').click();
   if (k === 'a') return $('#bAnal').click();
+  if (k === 'g') return $('#bFig').click();
   if (k === 't') return $('#bTheme').click();
   if (k === 'm') return $('#bAnim').click();
   if (k === '[') return $('#side').click();

@@ -18,7 +18,9 @@ Uso:
   forja rm <id> <elemento...>                    elimina nodos, enlaces o lazos
   forja layout <id>                              recalcula el layout automático
   forja analyze <id>                             lazos (R/B) y advertencias de notación
-  forja render <id> [-o salida.svg|png] [--theme light|dark|auto] [--static] [--scale 2]
+  forja render <id> [-o salida.svg|pdf|eps|png] [--legend] [--style academic|modern] [--lang es|en]
+        [--dpi 300] [--theme light|dark] [--animate] [--no-caption]
+  forja meta <id> [--caption "…"] [--figure 3] [--source "…"] [--lang en] [--style modern]
   forja show <id>                                imprime el JSON
   forja ls                                       lista diagramas
   forja delete <id>
@@ -35,7 +37,7 @@ for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a.startsWith('--')) {
     const k = a.slice(2);
-    if (i + 1 < argv.length && !argv[i + 1].startsWith('--') && !['causal', 'replace', 'static', 'loops', 'delay', 'json', 'relayout'].includes(k)) flags[k] = argv[++i];
+    if (i + 1 < argv.length && !argv[i + 1].startsWith('--') && !['causal', 'replace', 'static', 'animate', 'loops', 'delay', 'json', 'relayout', 'legend', 'modern', 'no-caption'].includes(k)) flags[k] = argv[++i];
     else flags[k] = true;
   } else if (a === '-o') flags.out = argv[++i];
   else pos.push(a);
@@ -87,7 +89,17 @@ try {
       for (const w of r.warnings) console.log(`  ⚠ ${w}`);
       break;
     }
-    case 'render': console.log(api.renderTo({ id: rest[0], out: flags.out, format: flags.format, theme: flags.theme, animate: flags.static ? false : undefined, scale: Number(flags.scale || 2) })); break;
+    case 'render': {
+      const o = { id: rest[0], out: flags.out, format: flags.format, theme: flags.theme, style: flags.style || (flags.modern ? 'modern' : undefined), lang: flags.lang, scale: Number(flags.scale || 2), dpi: flags.dpi ? Number(flags.dpi) : undefined };
+      if (flags.static) o.animate = false; if (flags.animate) o.animate = true;
+      if (flags.legend) o.legend = true;
+      if (flags['no-caption']) o.caption = false;
+      console.log(api.renderTo(o)); break;
+    }
+    case 'meta': {
+      const r = api.updateDiagram({ id: rest[0], caption: flags.caption, figure: flags.figure, source: flags.source, lang: flags.lang, style: flags.style, title: flags.title, legend: flags.legend });
+      console.log(`✓ ${r.title}`); break;
+    }
     case 'show': out(api.store.load(rest[0])); break;
     case 'ls': case 'list': {
       const L = api.store.list();

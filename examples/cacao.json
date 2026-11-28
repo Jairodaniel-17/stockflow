@@ -1,51 +1,336 @@
 {
-  "id": "cacao", "title": "Cadena productiva del cacao", "type": "forrester",
-  "nodes": [
-    {"id":"hectareas","type":"stock","label":"Hectáreas cosechadas"},
-    {"id":"variacion_ha","type":"flow","label":"Variación hectáreas","from":null,"to":"hectareas"},
-    {"id":"variacion","type":"aux","label":"Variación"},
-    {"id":"time","type":"aux","label":"Time","shadow":true},
-    {"id":"acopio","type":"stock","label":"Cacao en acopio"},
-    {"id":"produccion","type":"flow","label":"Producción de cacao","from":null,"to":"acopio"},
-    {"id":"importaciones","type":"flow","label":"Importaciones","from":null,"to":"acopio"},
-    {"id":"exportaciones","type":"flow","label":"Exportaciones","from":"acopio","to":null},
-    {"id":"transformado","type":"stock","label":"Cacao transformado"},
-    {"id":"transformacion","type":"flow","label":"Transformación del cacao","from":"acopio","to":"transformado"},
-    {"id":"chocolate_mesa","type":"flow","label":"Chocolate de mesa","from":"transformado","to":null},
-    {"id":"polvo","type":"flow","label":"Productos en polvo","from":"transformado","to":null},
-    {"id":"confites","type":"flow","label":"Confites de chocolate","from":"transformado","to":null},
-    {"id":"otros","type":"flow","label":"Otros productos","from":"transformado","to":null},
-    {"id":"poblacion","type":"stock","label":"Población colombiana"},
-    {"id":"incremento","type":"flow","label":"Incremento poblacional","from":null,"to":"poblacion"},
-    {"id":"tasa_inc","type":"constant","label":"Tasa de incremento"},
-    {"id":"rendimiento","type":"constant","label":"Rendimiento promedio por ha"},
-    {"id":"perdida","type":"constant","label":"Pérdida por ha"},
-    {"id":"demanda_ext","type":"exogenous","label":"Demanda externa"},
-    {"id":"demanda_int","type":"constant","label":"Demanda interna de cacao"},
-    {"id":"demanda_total","type":"aux","label":"Demanda total"},
-    {"id":"consumo_pc","type":"constant","label":"Consumo per cápita de cacao"},
-    {"id":"consumo_esp","type":"aux","label":"Consumo esperado"},
-    {"id":"efecto_ha","type":"aux","label":"Efecto consumo/ha"},
-    {"id":"efecto_ret","type":"delay","label":"Efecto retardado"},
-    {"id":"pct_mesa","type":"constant","label":"Porcentaje chocolate de mesa"},
-    {"id":"pct_polvo","type":"constant","label":"Porcentaje productos en polvo"},
-    {"id":"pct_confites","type":"constant","label":"Porcentaje confites"},
-    {"id":"pct_otros","type":"aux","label":"Porcentaje otros productos"}
-  ],
-  "links": [
-    {"from":"time","to":"variacion"},{"from":"variacion","to":"variacion_ha"},{"from":"efecto_ret","to":"variacion_ha","polarity":"+"},
-    {"from":"hectareas","to":"produccion","polarity":"+"},{"from":"rendimiento","to":"produccion","polarity":"+"},{"from":"perdida","to":"produccion","polarity":"-"},
-    {"from":"demanda_int","to":"importaciones","polarity":"+"},
-    {"from":"demanda_ext","to":"demanda_total","polarity":"+"},{"from":"consumo_esp","to":"demanda_total","polarity":"+"},
-    {"from":"demanda_ext","to":"exportaciones","polarity":"+"},{"from":"acopio","to":"exportaciones","polarity":"+"},
-    {"from":"demanda_total","to":"transformacion","polarity":"+"},{"from":"acopio","to":"transformacion","polarity":"+"},
-    {"from":"tasa_inc","to":"incremento","polarity":"+"},{"from":"poblacion","to":"incremento","polarity":"+"},
-    {"from":"poblacion","to":"consumo_esp","polarity":"+"},{"from":"consumo_pc","to":"consumo_esp","polarity":"+"},
-    {"from":"consumo_esp","to":"efecto_ha","polarity":"+"},{"from":"produccion","to":"efecto_ha","polarity":"-"},{"from":"efecto_ha","to":"efecto_ret","polarity":"+"},
-    {"from":"pct_mesa","to":"chocolate_mesa","polarity":"+"},{"from":"transformado","to":"chocolate_mesa","polarity":"+"},
-    {"from":"pct_polvo","to":"polvo","polarity":"+"},{"from":"transformado","to":"polvo","polarity":"+"},
-    {"from":"pct_confites","to":"confites","polarity":"+"},{"from":"transformado","to":"confites","polarity":"+"},
-    {"from":"pct_mesa","to":"pct_otros","polarity":"-"},{"from":"pct_polvo","to":"pct_otros","polarity":"-"},{"from":"pct_confites","to":"pct_otros","polarity":"-"},
-    {"from":"pct_otros","to":"otros","polarity":"+"},{"from":"transformado","to":"otros","polarity":"+"}
-  ]
+ "id": "cacao",
+ "title": "Cadena productiva del cacao",
+ "type": "forrester",
+ "nodes": [
+  {
+   "id": "hectareas",
+   "type": "stock",
+   "label": "Hectáreas cosechadas"
+  },
+  {
+   "id": "variacion_ha",
+   "type": "flow",
+   "label": "Variación hectáreas",
+   "from": null,
+   "to": "hectareas"
+  },
+  {
+   "id": "variacion",
+   "type": "aux",
+   "label": "Variación"
+  },
+  {
+   "id": "time",
+   "type": "aux",
+   "label": "Time",
+   "shadow": true
+  },
+  {
+   "id": "acopio",
+   "type": "stock",
+   "label": "Cacao en acopio"
+  },
+  {
+   "id": "produccion",
+   "type": "flow",
+   "label": "Producción de cacao",
+   "from": null,
+   "to": "acopio"
+  },
+  {
+   "id": "importaciones",
+   "type": "flow",
+   "label": "Importaciones",
+   "from": null,
+   "to": "acopio"
+  },
+  {
+   "id": "exportaciones",
+   "type": "flow",
+   "label": "Exportaciones",
+   "from": "acopio",
+   "to": null
+  },
+  {
+   "id": "transformado",
+   "type": "stock",
+   "label": "Cacao transformado"
+  },
+  {
+   "id": "transformacion",
+   "type": "flow",
+   "label": "Transformación del cacao",
+   "from": "acopio",
+   "to": "transformado"
+  },
+  {
+   "id": "chocolate_mesa",
+   "type": "flow",
+   "label": "Chocolate de mesa",
+   "from": "transformado",
+   "to": null
+  },
+  {
+   "id": "polvo",
+   "type": "flow",
+   "label": "Productos en polvo",
+   "from": "transformado",
+   "to": null
+  },
+  {
+   "id": "confites",
+   "type": "flow",
+   "label": "Confites de chocolate",
+   "from": "transformado",
+   "to": null
+  },
+  {
+   "id": "otros",
+   "type": "flow",
+   "label": "Otros productos",
+   "from": "transformado",
+   "to": null
+  },
+  {
+   "id": "poblacion",
+   "type": "stock",
+   "label": "Población colombiana"
+  },
+  {
+   "id": "incremento",
+   "type": "flow",
+   "label": "Incremento poblacional",
+   "from": null,
+   "to": "poblacion"
+  },
+  {
+   "id": "tasa_inc",
+   "type": "constant",
+   "label": "Tasa de incremento"
+  },
+  {
+   "id": "rendimiento",
+   "type": "constant",
+   "label": "Rendimiento promedio por ha"
+  },
+  {
+   "id": "perdida",
+   "type": "constant",
+   "label": "Pérdida por ha"
+  },
+  {
+   "id": "demanda_ext",
+   "type": "exogenous",
+   "label": "Demanda externa"
+  },
+  {
+   "id": "demanda_int",
+   "type": "constant",
+   "label": "Demanda interna de cacao"
+  },
+  {
+   "id": "demanda_total",
+   "type": "aux",
+   "label": "Demanda total"
+  },
+  {
+   "id": "consumo_pc",
+   "type": "constant",
+   "label": "Consumo per cápita de cacao"
+  },
+  {
+   "id": "consumo_esp",
+   "type": "aux",
+   "label": "Consumo esperado"
+  },
+  {
+   "id": "efecto_ha",
+   "type": "aux",
+   "label": "Efecto consumo/ha"
+  },
+  {
+   "id": "efecto_ret",
+   "type": "delay",
+   "label": "Efecto retardado"
+  },
+  {
+   "id": "pct_mesa",
+   "type": "constant",
+   "label": "Porcentaje chocolate de mesa"
+  },
+  {
+   "id": "pct_polvo",
+   "type": "constant",
+   "label": "Porcentaje productos en polvo"
+  },
+  {
+   "id": "pct_confites",
+   "type": "constant",
+   "label": "Porcentaje confites"
+  },
+  {
+   "id": "pct_otros",
+   "type": "aux",
+   "label": "Porcentaje otros productos"
+  }
+ ],
+ "links": [
+  {
+   "from": "time",
+   "to": "variacion"
+  },
+  {
+   "from": "variacion",
+   "to": "variacion_ha"
+  },
+  {
+   "from": "efecto_ret",
+   "to": "variacion_ha",
+   "polarity": "+"
+  },
+  {
+   "from": "hectareas",
+   "to": "produccion",
+   "polarity": "+"
+  },
+  {
+   "from": "rendimiento",
+   "to": "produccion",
+   "polarity": "+"
+  },
+  {
+   "from": "perdida",
+   "to": "produccion",
+   "polarity": "-"
+  },
+  {
+   "from": "demanda_int",
+   "to": "importaciones",
+   "polarity": "+"
+  },
+  {
+   "from": "demanda_ext",
+   "to": "demanda_total",
+   "polarity": "+"
+  },
+  {
+   "from": "consumo_esp",
+   "to": "demanda_total",
+   "polarity": "+"
+  },
+  {
+   "from": "demanda_ext",
+   "to": "exportaciones",
+   "polarity": "+"
+  },
+  {
+   "from": "acopio",
+   "to": "exportaciones",
+   "polarity": "+"
+  },
+  {
+   "from": "demanda_total",
+   "to": "transformacion",
+   "polarity": "+"
+  },
+  {
+   "from": "acopio",
+   "to": "transformacion",
+   "polarity": "+"
+  },
+  {
+   "from": "tasa_inc",
+   "to": "incremento",
+   "polarity": "+"
+  },
+  {
+   "from": "poblacion",
+   "to": "incremento",
+   "polarity": "+"
+  },
+  {
+   "from": "poblacion",
+   "to": "consumo_esp",
+   "polarity": "+"
+  },
+  {
+   "from": "consumo_pc",
+   "to": "consumo_esp",
+   "polarity": "+"
+  },
+  {
+   "from": "consumo_esp",
+   "to": "efecto_ha",
+   "polarity": "+"
+  },
+  {
+   "from": "produccion",
+   "to": "efecto_ha",
+   "polarity": "-"
+  },
+  {
+   "from": "efecto_ha",
+   "to": "efecto_ret",
+   "polarity": "+"
+  },
+  {
+   "from": "pct_mesa",
+   "to": "chocolate_mesa",
+   "polarity": "+"
+  },
+  {
+   "from": "transformado",
+   "to": "chocolate_mesa",
+   "polarity": "+"
+  },
+  {
+   "from": "pct_polvo",
+   "to": "polvo",
+   "polarity": "+"
+  },
+  {
+   "from": "transformado",
+   "to": "polvo",
+   "polarity": "+"
+  },
+  {
+   "from": "pct_confites",
+   "to": "confites",
+   "polarity": "+"
+  },
+  {
+   "from": "transformado",
+   "to": "confites",
+   "polarity": "+"
+  },
+  {
+   "from": "pct_mesa",
+   "to": "pct_otros",
+   "polarity": "-"
+  },
+  {
+   "from": "pct_polvo",
+   "to": "pct_otros",
+   "polarity": "-"
+  },
+  {
+   "from": "pct_confites",
+   "to": "pct_otros",
+   "polarity": "-"
+  },
+  {
+   "from": "pct_otros",
+   "to": "otros",
+   "polarity": "+"
+  },
+  {
+   "from": "transformado",
+   "to": "otros",
+   "polarity": "+"
+  }
+ ],
+ "figure": "3",
+ "caption": "Diagrama de Forrester de la cadena productiva del cacao en Colombia.",
+ "source": "Elaboración propia."
 }

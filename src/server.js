@@ -56,24 +56,27 @@ export function serve({ port = store.PORT, host = '127.0.0.1' } = {}) {
         const b = await body(req);
         return json(res, api.createDiagram({ title: b.title || 'Nuevo diagrama', type: b.type, id: b.id || `${slug(b.title || 'diagrama')}_${Date.now().toString(36).slice(-4)}` }));
       }
-      const m = p.match(/^\/api\/diagrams\/([^/]+)(?:\/(svg|png|layout))?$/);
+      const m = p.match(/^\/api\/diagrams\/([^/]+)(?:\/(svg|png|pdf|eps|layout))?$/);
       if (m) {
         const id = decodeURIComponent(m[1]);
         if (!m[2] && req.method === 'GET') return json(res, store.load(id));
         if (!m[2] && req.method === 'PUT') { const d = await body(req); d.id = slug(id); store.save(d, { autoLayout: false }); return json(res, { ok: true, updated: d.updated }); }
         if (!m[2] && req.method === 'DELETE') { store.del(id); return json(res, { ok: true }); }
         if (m[2] === 'layout' && req.method === 'POST') { const d = store.load(id); layout(d, { force: true }); store.save(d); return json(res, d); }
-        const theme = u.searchParams.get('theme') || 'light';
-        if (m[2] === 'svg') {
-          const svg = api.svgOf(id, { theme, animate: u.searchParams.get('animate') !== '0' });
-          res.writeHead(200, { 'content-type': MIME['.svg'], 'content-disposition': u.searchParams.has('download') ? `attachment; filename="${slug(id)}.svg"` : 'inline' });
-          return res.end(svg);
-        }
-        if (m[2] === 'png') {
-          const png = api.toPng(api.svgOf(id, { theme, animate: false }), Number(u.searchParams.get('scale') || 2));
-          res.writeHead(200, { 'content-type': 'image/png', 'content-disposition': `attachment; filename="${slug(id)}.png"` });
-          return res.end(png);
-        }
+        const q = Object.fromEntries(u.searchParams);
+        const o = { theme: q.theme || 'light', style: q.style, lang: q.lang };
+        if (q.legend !== undefined) o.legend = q.legend !== '0';
+        if (q.caption === '0') o.caption = false;
+        o.animate = q.animate === '1';
+        const fmt = m[2];
+        const svg = api.svgOf(id, o);
+        const name = `${slug(id)}.${fmt}`;
+        const disp = q.download !== undefined ? `attachment; filename="${name}"` : 'inline';
+        if (fmt === 'svg') { res.writeHead(200, { 'content-type': MIME['.svg'], 'content-disposition': disp }); return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n${svg}`); }
+        const buf = api.convert(svg, fmt, { scale: Number(q.scale || 2), dpi: q.dpi ? Number(q.dpi) : undefined });
+        const ct = { png: 'image/png', pdf: 'application/pdf', eps: 'application/postscript' }[fmt];
+        res.writeHead(200, { 'content-type': ct, 'content-disposition': disp });
+        return res.end(buf);
       }
       res.writeHead(404); res.end('no encontrado');
     } catch (e) {
