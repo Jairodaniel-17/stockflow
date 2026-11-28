@@ -163,7 +163,7 @@ export function startMcp() {
         result = {
           protocolVersion: params?.protocolVersion || '2025-06-18',
           capabilities: { tools: {} },
-          serverInfo: { name: 'stockflow', version: '0.1.0' },
+          serverInfo: { name: 'stockflow', version: '0.3.0' },
           instructions: 'Stockflow crea diagramas de Forrester (niveles, flujos, auxiliares…) y causales con calidad de publicación: estilo académico (monocromo, serif) por defecto, leyenda de símbolos, pie "Figura N." y fuente, exportación vectorial PDF/EPS/SVG y PNG a 300-600 ppp. Flujo típico: diagram_create con todos los nodos y enlaces (sin coordenadas; agrega caption/figure/source si es para un documento) → diagram_analyze → diagram_render preview=true para ver el resultado → ajustes con diagram_update (x/y de nodos, curve de enlaces) → diagram_render format=pdf (o eps/png dpi=300) → diagram_open para el visor en vivo.',
         };
       } else if (method === 'tools/list') result = { tools: TOOLS };

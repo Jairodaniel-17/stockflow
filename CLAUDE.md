@@ -28,11 +28,12 @@ the same operations through an MCP server (stdio), a CLI and a live web editor, 
 | `src/store.js` | JSON files in `$STOCKFLOW_HOME/diagrams` (default `~/.local/share/stockflow`), atomic writes |
 | `src/api.js` | High-level operations shared by CLI and MCP (create/update/analyze/render/convert/viewer) |
 | `src/mcp.js` | MCP server: tool schemas and JSON-RPC loop |
+| `src/connect.js` | `stockflow connect`: registers the MCP server + skill in Claude Code, Codex, Claude Desktop, Cursor, VS Code, Gemini CLI, Windsurf, OpenCode (Node-only) |
 | `src/server.js` | Web editor server: static files, REST, SSE live reload, exports |
 | `web/index.html` | The whole editor (single file, no build step) |
 | `bin/stockflow.js` | CLI entry point |
 | `skills/stockflow-diagrams/SKILL.md` | Skill shipped with the Claude Code plugin |
-| `.claude-plugin/`, `.mcp.json` | Plugin + marketplace manifests |
+| `.claude-plugin/` | Plugin + marketplace manifests (the plugin's MCP server is declared inside `plugin.json`, not in a root `.mcp.json`, so the repo itself does not get a broken project-scoped server) |
 
 Nodes placed by the layout carry `auto: true` and are re-laid out on every structural change; nodes given explicit
 `x`/`y` (by an agent or by dragging in the editor) are fixed and respected.
@@ -46,6 +47,7 @@ STOCKFLOW_HOME=/tmp/fh node bin/stockflow.js render cacao -o /tmp/cacao.png --dp
 STOCKFLOW_HOME=/tmp/fh STOCKFLOW_PORT=4699 node bin/stockflow.js serve
 ```
 
+When testing `connect`, set a temporary `HOME` (and `CLAUDE_CONFIG_DIR`/`CODEX_HOME`) so real agent configs are untouched.
 Always use a throw-away `STOCKFLOW_HOME` (and `STOCKFLOW_PORT`) when testing so the user's diagrams are not touched.
 `server.js` caches static files; restart it after editing `web/index.html` (or set `STOCKFLOW_DEV=1`).
 

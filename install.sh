@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/stockflow/master/install.sh | sh
 #   ./install.sh                 # from a local clone
-#   ./install.sh --no-mcp        # skip registering the MCP server in Claude Code
+#   ./install.sh --no-mcp        # skip connecting the MCP server to your AI agents
 #   ./install.sh --no-skill      # skip installing the Claude Code skill
 #   ./install.sh --uninstall
 set -eu
@@ -28,7 +28,7 @@ done
 say() { printf '\033[1m›\033[0m %s\n' "$*"; }
 
 if [ "$UNINSTALL" = 1 ]; then
-  command -v claude >/dev/null 2>&1 && claude mcp remove -s user stockflow >/dev/null 2>&1 || true
+  [ -f "$APP/bin/stockflow.js" ] && node "$APP/bin/stockflow.js" disconnect >/dev/null 2>&1 || true
   rm -rf "$APP" "$SKILL_DIR" "$BIN_DIR/stockflow"
   say "Stockflow removed (your diagrams in ~/.local/share/stockflow/diagrams were kept)."
   exit 0
@@ -62,20 +62,14 @@ chmod +x "$APP/bin/stockflow.js"
 ln -sf "$APP/bin/stockflow.js" "$BIN_DIR/stockflow"
 say "CLI: $BIN_DIR/stockflow  ($(du -sh "$APP" | cut -f1) on disk)"
 
-if [ "$SKILL" = 1 ]; then
-  mkdir -p "$CLAUDE_DIR/skills"; rm -rf "$SKILL_DIR"
-  cp -R "$APP/skills/stockflow-diagrams" "$SKILL_DIR"
+if [ "$MCP" = 1 ]; then
+  # registra el MCP (y la skill) en todos los agentes detectados: Claude Code, Codex, Claude Desktop, Cursor, VS Code…
+  if [ "$SKILL" = 1 ]; then node "$APP/bin/stockflow.js" connect; else node "$APP/bin/stockflow.js" connect --no-skill; fi
+elif [ "$SKILL" = 1 ]; then
+  mkdir -p "$CLAUDE_DIR/skills"; rm -rf "$SKILL_DIR"; cp -R "$APP/skills/stockflow-diagrams" "$SKILL_DIR"
   say "Skill: $SKILL_DIR"
 fi
-
-if [ "$MCP" = 1 ]; then
-  if command -v claude >/dev/null 2>&1; then
-    claude mcp remove -s user stockflow >/dev/null 2>&1 || true
-    claude mcp add -s user stockflow -- node "$APP/bin/stockflow.js" mcp >/dev/null && say "MCP server 'stockflow' registered in Claude Code (user scope)"
-  else
-    say "Claude Code not found. Register the MCP server in your client with: node $APP/bin/stockflow.js mcp"
-  fi
-fi
+say "Connect more agents later with: stockflow connect   (status: stockflow connect --list)"
 
 command -v rsvg-convert >/dev/null 2>&1 || say "Optional: install librsvg (rsvg-convert) for PDF/EPS/PNG export."
 case ":$PATH:" in *":$BIN_DIR:"*) ;; *) say "Add $BIN_DIR to your PATH." ;; esac

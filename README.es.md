@@ -33,32 +33,59 @@ los lazos y su polaridad, y exporta PDF/EPS/SVG vectoriales listos para revistas
 
 <p align="center"><img src="docs/causal.svg" alt="Diagrama causal" width="420"></p>
 
-## Instalación
+## Instalación y conexión con tus agentes
+
+Stockflow es **un solo programa local**. Todos los agentes de IA se conectan igual: el agente lanza `stockflow mcp`
+(un servidor MCP por stdio) y obtiene las herramientas `diagram_*`; todos comparten los mismos diagramas y el mismo
+editor en vivo. La skill (`SKILL.md`) es la guía de "cómo modelar y dibujar" para los agentes que admiten skills; los
+que no, reciben la misma guía en las instrucciones del servidor MCP y en la descripción de cada herramienta.
 
 Necesita **Node.js ≥ 20**. Para exportar PDF/EPS/PNG usa `rsvg-convert` (librsvg: `pacman -S librsvg`,
 `apt install librsvg2-bin`, `brew install librsvg`); el SVG no necesita nada más.
 
-**Plugin de Claude Code** (skill + servidor MCP):
-
-```bash
-claude plugin marketplace add Jairodaniel-17/stockflow
-claude plugin install stockflow@stockflow
-```
-
-**Instalación local** (CLI + skill + registro del MCP; descarga un tarball, sin historial de git):
+**1. Instala una vez** (~200 kB, descarga un tarball, sin historial de git):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/stockflow/master/install.sh | sh
-# opciones: --no-mcp, --no-skill, --uninstall
 ```
 
-**npm**: `npm install -g github:Jairodaniel-17/stockflow` y luego `claude mcp add -s user stockflow -- stockflow mcp`.
+El instalador deja la CLI `stockflow` en `~/.local/bin` y ejecuta `stockflow connect`, que detecta tus agentes y
+registra el servidor MCP (y la skill, donde se puede) en cada uno.
 
-**Otros clientes MCP** (Claude Desktop, Cursor, …):
+**2. Conecta agentes** (cuando quieras, por ejemplo al instalar uno nuevo):
+
+```bash
+stockflow connect                 # todos los agentes detectados en la máquina
+stockflow connect codex cursor    # solo esos
+stockflow connect --list          # estado
+stockflow disconnect              # deshacer (queda una copia .bak-stockflow de cada configuración)
+```
+
+| Agente | Qué escribe `stockflow connect` | Skill |
+|---|---|---|
+| Claude Code | `claude mcp add -s user stockflow …` (también perfiles extra `~/.claude-*`) | `~/.claude/skills/` |
+| Codex CLI | `[mcp_servers.stockflow]` en `~/.codex/config.toml` (cada `CODEX_HOME`) | `~/.codex/skills/` |
+| Claude Desktop | `mcpServers` en `claude_desktop_config.json` | — |
+| Cursor | `mcpServers` en `~/.cursor/mcp.json` | — |
+| VS Code (Copilot) | `servers` en el `mcp.json` del usuario | — |
+| Gemini CLI | `mcpServers` en `~/.gemini/settings.json` | — |
+| Windsurf | `mcpServers` en `~/.codeium/windsurf/mcp_config.json` | — |
+| OpenCode | `mcp` en `~/.config/opencode/opencode.json` | — |
+
+Usa rutas absolutas para `node` y el script, así que también funciona con apps de escritorio que no heredan el `PATH`
+de la terminal. Reinicia el agente después de conectarlo.
+
+**Cualquier otro cliente MCP**: apúntalo al comando stdio que muestra `stockflow connect --list`:
 
 ```json
 { "mcpServers": { "stockflow": { "command": "node", "args": ["/ruta/a/stockflow/bin/stockflow.js", "mcp"] } } }
 ```
+
+**Agentes sin MCP** pero con terminal pueden usar la CLI directamente (`stockflow create modelo.json`, `stockflow render …`).
+
+**Alternativas**: como plugin de Claude Code (skill + MCP juntos) —
+`claude plugin marketplace add Jairodaniel-17/stockflow && claude plugin install stockflow@stockflow` — o con npm —
+`npm install -g github:Jairodaniel-17/stockflow && stockflow connect`.
 
 ## Uso desde un agente de IA
 

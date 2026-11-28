@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "stockflow": {
-      "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/bin/stockflow.js", "mcp"]
-    }
-  }
-}

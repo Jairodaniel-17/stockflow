@@ -1,13 +1,18 @@
 {
   "name": "stockflow",
-  "owner": { "name": "Jairo Mendoza", "url": "https://github.com/Jairodaniel-17" },
-  "metadata": { "description": "Stockflow: Forrester and causal loop diagrams for AI agents" },
+  "owner": {
+    "name": "Jairo Mendoza",
+    "url": "https://github.com/Jairodaniel-17"
+  },
+  "metadata": {
+    "description": "Stockflow: Forrester and causal loop diagrams for AI agents"
+  },
   "plugins": [
     {
       "name": "stockflow",
       "source": "./",
       "description": "Publication-quality Forrester (stock-and-flow) and causal loop diagrams: MCP server + skill.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "license": "MIT"
     }
   ]

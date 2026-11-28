@@ -1,10 +1,28 @@
 {
   "name": "stockflow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Publication-quality Forrester (stock-and-flow) and causal loop diagrams: MCP server + skill.",
-  "author": { "name": "Jairo Mendoza", "url": "https://github.com/Jairodaniel-17" },
+  "author": {
+    "name": "Jairo Mendoza",
+    "url": "https://github.com/Jairodaniel-17"
+  },
   "homepage": "https://github.com/Jairodaniel-17/stockflow",
   "repository": "https://github.com/Jairodaniel-17/stockflow",
   "license": "MIT",
-  "keywords": ["system-dynamics", "forrester", "causal-loop-diagram", "diagram", "mcp"]
+  "keywords": [
+    "system-dynamics",
+    "forrester",
+    "causal-loop-diagram",
+    "diagram",
+    "mcp"
+  ],
+  "mcpServers": {
+    "stockflow": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/bin/stockflow.js",
+        "mcp"
+      ]
+    }
+  }
 }

@@ -28,6 +28,9 @@ Uso:
   stockflow serve [--port 4610]                      visor web en vivo
   stockflow mcp                                      servidor MCP por stdio
   stockflow notation                                 guía de símbolos
+  stockflow connect [agentes…]                       registra el MCP y la skill en los agentes detectados
+        agentes: claude codex claude-desktop cursor vscode gemini windsurf opencode
+        --list (estado) · --remove · --no-skill · --link (enlaza la skill al repo)
 
 Diagramas en: ${api.store.DIR}  (STOCKFLOW_HOME para cambiarlo)`;
 
@@ -37,7 +40,7 @@ for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a.startsWith('--')) {
     const k = a.slice(2);
-    if (i + 1 < argv.length && !argv[i + 1].startsWith('--') && !['causal', 'replace', 'static', 'animate', 'loops', 'delay', 'json', 'relayout', 'legend', 'modern', 'no-caption'].includes(k)) flags[k] = argv[++i];
+    if (i + 1 < argv.length && !argv[i + 1].startsWith('--') && !['causal', 'replace', 'static', 'animate', 'loops', 'delay', 'json', 'relayout', 'legend', 'modern', 'no-caption', 'remove', 'no-skill', 'link', 'list'].includes(k)) flags[k] = argv[++i];
     else flags[k] = true;
   } else if (a === '-o') flags.out = argv[++i];
   else pos.push(a);
@@ -113,6 +116,19 @@ try {
     case 'serve': { const { serve } = await import('../src/server.js'); serve({ port: Number(flags.port || api.store.PORT), host: flags.host || '127.0.0.1' }); break; }
     case 'mcp': { const { startMcp } = await import('../src/mcp.js'); startMcp(); break; }
     case 'notation': console.log(NOTATION); break;
+    case 'connect': case 'disconnect': {
+      const cx = await import('../src/connect.js');
+      if (flags.list) {
+        for (const r of cx.status()) console.log(`${(r.installed ? (r.mcp ? '✓' : '·') : ' ')} ${r.agent.padEnd(30)} ${r.installed ? (r.mcp ? 'MCP conectado' : 'detectado, sin conectar') : 'no instalado'}${r.skill ? ' · skill instalada' : ''}`);
+        console.log(`\nServidor MCP (stdio): ${cx.SERVER.command} ${cx.SERVER.args.join(' ')}`);
+        break;
+      }
+      const res = cx.connect(rest, { remove: cmd === 'disconnect' || !!flags.remove, skill: !flags['no-skill'], link: !!flags.link });
+      if (!res.length) console.log('No encontré agentes instalados. Indica uno: stockflow connect claude|codex|claude-desktop|cursor|vscode|gemini|windsurf|opencode');
+      for (const r of res) console.log(r.ok ? `✓ ${r.agent}: ${r.action}${r.skill ? ` · skill en ${r.skill}` : ''}` : `✗ ${r.agent}: ${r.error}`);
+      if (res.some((r) => r.ok && r.action === 'conectado')) console.log('\nReinicia el agente (o abre una sesión nueva) para que cargue las herramientas diagram_*.');
+      break;
+    }
     case undefined: case 'help': case '-h': console.log(HELP); break;
     default: console.error(`Comando desconocido: ${cmd}\n`); console.log(HELP); process.exit(1);
   }

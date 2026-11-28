@@ -1,10 +1,10 @@
 {
   "name": "stockflow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Publication-quality Forrester (stock-and-flow) and causal loop diagrams for AI agents: MCP server, CLI and live web editor. Zero dependencies.",
   "type": "module",
   "bin": { "stockflow": "bin/stockflow.js" },
-  "files": ["bin/", "install.sh", "src/", "web/", "skills/", "examples/", ".claude-plugin/", ".mcp.json", "LICENSE", "README.md", "README.es.md"],
+  "files": ["bin/", "install.sh", "src/", "web/", "skills/", "examples/", ".claude-plugin/", "LICENSE", "README.md", "README.es.md"],
   "scripts": { "test": "node test/smoke.mjs" },
   "engines": { "node": ">=20" },
   "keywords": ["system-dynamics", "forrester", "stock-and-flow", "causal-loop-diagram", "mcp", "claude", "svg", "diagram", "dinamica-de-sistemas"],
