@@ -42,7 +42,8 @@ PARTS="bin src web skills examples LICENSE package.json"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd || echo "")
+HERE=""
+case "$0" in *install.sh) HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd || echo "") ;; esac
 if [ -n "$HERE" ] && [ -f "$HERE/bin/forja.js" ] && [ -f "$HERE/src/render.js" ]; then
   say "Installing from local copy $HERE"
   for p in $PARTS; do cp -R "$HERE/$p" "$TMP/"; done
