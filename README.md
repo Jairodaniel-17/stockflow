@@ -1,70 +1,146 @@
 # Forja
 
-Diagramas de **Forrester** (niveles y flujos) y **causales** pensados para que una IA los arme por **MCP** o **CLI**,
-con **calidad de publicación** (revistas, tesis, papers) y un **visor web en vivo** para ajustarlos a mano.
-No simula: solo diagrama.
+**Publication-quality Forrester (stock-and-flow) and causal loop diagrams, built by AI agents.**
+MCP server · CLI · live web editor · Claude Code skill — zero dependencies, ~170 kB installed.
 
-## Figuras para publicaciones
+[Español](README.es.md) · [License: MIT](LICENSE)
 
-- **Estilo académico** (por defecto): monocromo, tipografía serif (métrica Times, embebida en el PDF), trazos finos
-  uniformes, canales de información discontinuos, polaridades `+`/`−` tipográficas y marcadores de lazo R/B clásicos.
-  Se imprime bien en escala de grises.
-- **Leyenda de símbolos** automática (solo los que aparecen), en español o inglés.
-- **Pie de figura** `Figura N.` / `Figure N.` y línea de **fuente**.
-- **Exportación** vectorial PDF, EPS y SVG (LaTeX, Word, Inkscape) y PNG a 300 o 600 ppp.
-- Estilo **moderno** opcional (color y animaciones) para presentaciones y web.
+<p align="center"><img src="docs/forrester.svg" alt="Forrester diagram rendered by Forja in academic style" width="760"></p>
 
-- Sin dependencias (Node ≥ 20). Arranca en ~40 ms; render de 30 nodos en ~2 ms.
-- Layout automático: no hace falta dar coordenadas.
-- Lazos de realimentación detectados con su polaridad (R/B) y revisión de notación.
-- Conversión a PDF/EPS/PNG con `rsvg-convert` (librsvg).
+Forja lets an assistant such as Claude turn a system dynamics model into a clean diagram in a single tool call:
+stocks, flows, clouds, auxiliaries, constants, exogenous variables, delays, lookup tables, information links with
+polarity and R/B feedback loops. It lays everything out automatically, checks the notation, detects the feedback
+loops and their polarity, and exports vector PDF/EPS/SVG ready for journals, theses and slides.
+It **draws** models; it does not simulate them.
 
-## Notación
+## Features
 
-| Símbolo | Tipo (`type`) | Alias |
-|---|---|---|
-| Nivel (rectángulo) | `stock` | nivel, level |
-| Flujo (válvula sobre tubería doble) | `flow` con `from`/`to` (null = nube) | flujo, rate |
-| Variable auxiliar (círculo) | `aux` | auxiliar |
-| Constante / parámetro (línea con círculo) | `constant` | constante, parametro |
-| Variable exógena (doble círculo) | `exogenous` | exogena |
-| Retardo (caja de tres celdas) | `delay` | retardo |
-| Tabla / lookup | `table` | tabla |
-| Nube (fuente/sumidero) | implícita con `from: null` / `to: null` | nube |
-| Nodo causal (texto) | `variable` | — |
+- **Academic style by default** — monochrome, serif (Times metrics, embedded in the PDF), thin uniform strokes,
+  dashed information links, typographic `+`/`−` polarities and classic R/B loop markers. Prints well in grayscale.
+- **Figure furniture** — automatic symbol legend (only the symbols in use), `Figure N.` caption and source line,
+  in English or Spanish.
+- **Exports** — PDF and EPS (vector, for LaTeX/Word), SVG, PNG at 300/600 dpi. A colourful, animated *modern*
+  style is available for slides and the web.
+- **Automatic layout** — stock chains on a grid, flows and clouds on free sides, parallel pipes, labels that do not
+  overlap, polarity signs and loop markers that avoid text, cycle-aware ordering for causal diagrams.
+- **Model checks** — feedback loops with computed polarity, plus warnings for notation errors (information links
+  into stocks, flows without drivers, constants receiving links, causal links without polarity…).
+- **Live editor** — drag nodes and clouds, bend links, create elements with the keyboard, edit captions; it updates
+  by itself whenever the agent or the CLI changes the diagram. In academic style the canvas shows the exact page
+  that will be exported.
+- **Fast and light** — no npm dependencies, CLI start-up ≈ 50 ms, a 30-node diagram renders in ≈ 2 ms.
 
-Enlaces (`links`): canal de información (curvo, discontinuo y animado) con `polarity` `+`/`-`, `curve`, `delay` (‖).
-Lazos (`loops`): `R` o `B`; si das `nodes` el marcador se centra solo. `shadow: true` dibuja `<Variable>`.
+<p align="center"><img src="docs/causal.svg" alt="Causal loop diagram" width="420"></p>
 
-## MCP
+## Install
+
+Requires **Node.js ≥ 20**. PDF/EPS/PNG export uses `rsvg-convert` (librsvg: `pacman -S librsvg`,
+`apt install librsvg2-bin`, `brew install librsvg`); SVG export needs nothing else.
+
+**Claude Code plugin** (skill + MCP server):
 
 ```bash
-claude mcp add -s user forja -- node ~/src/forja/bin/forja.js mcp
+claude plugin marketplace add Jairodaniel-17/forja
+claude plugin install forja@forja
 ```
 
-Herramientas: `diagram_create`, `diagram_update`, `diagram_get`, `diagram_list`, `diagram_delete`,
-`diagram_layout`, `diagram_analyze`, `diagram_render` (con `preview: true` devuelve el PNG para que la IA vea el
-resultado) y `diagram_open` (visor en vivo).
+**Local install** (CLI + skill + MCP registration; downloads a tarball, no git history):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Jairodaniel-17/forja/master/install.sh | sh
+# options: --no-mcp, --no-skill, --uninstall
+```
+
+**npm**: `npm install -g github:Jairodaniel-17/forja`, then `claude mcp add -s user forja -- forja mcp`.
+
+**Other MCP clients** (Claude Desktop, Cursor, …):
+
+```json
+{ "mcpServers": { "forja": { "command": "node", "args": ["/path/to/forja/bin/forja.js", "mcp"] } } }
+```
+
+## Using it from an AI agent
+
+Ask for the diagram in plain language, e.g. *"Draw the Forrester diagram of an SIR epidemic for my paper, in
+English, as Figure 2"*. The agent will typically call:
+
+| Tool | Purpose |
+|---|---|
+| `diagram_create` | Create a whole diagram (nodes, links, loops, caption…) in one call; positions are optional |
+| `diagram_update` | Add or change elements by id, remove ids, re-layout |
+| `diagram_analyze` | Feedback loops (R/B) and notation warnings |
+| `diagram_render` | Export SVG/PDF/EPS/PNG; `preview: true` also returns a PNG so the agent can see and fix the drawing |
+| `diagram_open` | Open the live editor |
+| `diagram_get` / `diagram_list` / `diagram_delete` / `diagram_layout` | Housekeeping |
+
+Example input:
+
+```json
+{
+  "title": "SIR epidemic", "type": "forrester", "auto_loops": true, "legend": true, "lang": "en",
+  "figure": "2", "caption": "Stock-and-flow structure of the SIR model.", "source": "Adapted from Sterman (2000).",
+  "nodes": [
+    {"id": "s", "type": "stock", "label": "Susceptible"},
+    {"id": "i", "type": "stock", "label": "Infected"},
+    {"id": "r", "type": "stock", "label": "Recovered"},
+    {"id": "infection", "type": "flow", "label": "Infection", "from": "s", "to": "i"},
+    {"id": "recovery", "type": "flow", "label": "Recovery", "from": "i", "to": "r"},
+    {"id": "contact", "type": "constant", "label": "Contact rate"},
+    {"id": "duration", "type": "constant", "label": "Illness duration"}
+  ],
+  "links": [
+    {"from": "s", "to": "infection", "polarity": "+"}, {"from": "i", "to": "infection", "polarity": "+"},
+    {"from": "contact", "to": "infection", "polarity": "+"},
+    {"from": "i", "to": "recovery", "polarity": "+"}, {"from": "duration", "to": "recovery", "polarity": "-"}
+  ]
+}
+```
+
+## Notation
+
+| Symbol | `type` | Notes |
+|---|---|---|
+| Stock / level (rectangle) | `stock` | Changes only through flows |
+| Flow / rate (valve on a double pipe) | `flow` | `from` / `to`: stock id or `null` for a cloud (source/sink) |
+| Auxiliary (circle) | `aux` | |
+| Constant / parameter (line with small circle) | `constant` | Receives no links |
+| Exogenous variable (double circle) | `exogenous` | Receives no links |
+| Delay (box with three cells) | `delay` | |
+| Lookup table | `table` | |
+| Cloud | `cloud` | Usually implicit through `from: null` / `to: null` |
+| Causal variable (text) | `variable` | For `type: "causal"` diagrams |
+
+Links: `polarity` `+`/`-`, `curve` (-1.5…1.5), `delay: true` (‖ mark), `style` `solid`/`dashed`, `label`.
+Loops: `type` `R`/`B`, `nodes` (marker is centred automatically), `label`, `dir` `cw`/`ccw`.
+`shadow: true` draws a shadow variable as `<Name>`. Spanish type names are accepted too (nivel, flujo, auxiliar…).
 
 ## CLI
 
 ```bash
-forja create examples/cacao.json --loops     # diagrama completo desde JSON
-forja new tienda --title "Inventario"        # o paso a paso
-forja add tienda nivel Inventario
-forja add tienda flujo Ventas --from inventario
-forja link tienda inventario ventas +
-forja analyze tienda
-forja meta tienda --figure 2 --caption "Estructura de inventario." --source "Elaboración propia" --legend
-forja render tienda -o tienda.pdf            # o .eps, .svg, .png --dpi 300, --lang en, --style modern
-forja open tienda                            # visor web en http://localhost:4610
+forja create examples/cacao.json --loops      # full diagram from JSON
+forja new store --title "Inventory"           # or step by step
+forja add store stock Inventory
+forja add store flow Sales --from inventory
+forja add store aux Demand
+forja link store demand sales +
+forja analyze store
+forja meta store --figure 2 --caption "Inventory structure." --source "Own elaboration" --lang en --legend
+forja render store -o store.pdf               # .eps .svg .png (--dpi 300) --style modern --theme dark
+forja open store                              # live editor at http://localhost:4610
+forja mcp                                     # MCP server on stdio
 ```
 
-## Visor web
+Diagrams are JSON files in `~/.local/share/forja/diagrams` (`FORJA_HOME` changes it, `FORJA_PORT` the editor port).
 
-Arrastrar nodos y nubes, arrastrar una flecha para curvarla, `S W X C E D B Q K O` para crear elementos,
-`L` ordena, `F` encaja, `A` lazos y advertencias, `G` panel de figura (estilo, idioma, leyenda, pie y fuente),
-`T` tema, `M` animación, `Ctrl+Z` deshacer. En estilo académico el lienzo muestra la hoja tal como se exportará.
-Se actualiza solo cuando la IA o la CLI cambian el diagrama.
+## Editor shortcuts
 
-Diagramas en `~/.local/share/forja/diagrams` (`FORJA_HOME` para cambiarlo, `FORJA_PORT` para el puerto).
+`S` stock · `W` flow (click source then target; empty space = cloud) · `X` auxiliary · `C` constant ·
+`E` exogenous · `D` delay · `B` table · `Q` causal variable · `K` link · `O` loop marker · `V` select ·
+`L` auto-layout · `F` fit · `A` loops and warnings · `G` figure panel · `T` theme · `M` animation ·
+`Ctrl+Z` / `Ctrl+Shift+Z` undo/redo · arrows nudge · drag a link to bend it.
+
+<p align="center"><img src="docs/editor.png" alt="Forja live editor" width="900"></p>
+
+## License
+
+[MIT](LICENSE) © Jairo Mendoza

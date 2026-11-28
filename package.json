@@ -1,9 +1,16 @@
 {
-  "name": "forja-diagramas",
-  "version": "0.1.0",
-  "description": "Diagramas de Forrester y causales para IAs: MCP + CLI + visor web en vivo, SVG animado",
+  "name": "forja-diagrams",
+  "version": "0.2.0",
+  "description": "Publication-quality Forrester (stock-and-flow) and causal loop diagrams for AI agents: MCP server, CLI and live web editor. Zero dependencies.",
   "type": "module",
   "bin": { "forja": "bin/forja.js" },
+  "files": ["bin/", "install.sh", "src/", "web/", "skills/", "examples/", ".claude-plugin/", ".mcp.json", "LICENSE", "README.md", "README.es.md"],
+  "scripts": { "test": "node test/smoke.mjs" },
   "engines": { "node": ">=20" },
-  "license": "MIT"
+  "keywords": ["system-dynamics", "forrester", "stock-and-flow", "causal-loop-diagram", "mcp", "claude", "svg", "diagram", "dinamica-de-sistemas"],
+  "author": "Jairo Mendoza",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Jairodaniel-17/forja.git" },
+  "homepage": "https://github.com/Jairodaniel-17/forja#readme",
+  "bugs": "https://github.com/Jairodaniel-17/forja/issues"
 }
